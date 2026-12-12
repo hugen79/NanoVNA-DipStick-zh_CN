@@ -6,6 +6,13 @@
 
 typedef struct { uint16_t off; uint8_t w, h; int8_t xo, yo; uint8_t adv; } dt_glyph_t;
 typedef struct { const dt_glyph_t *g; const uint8_t *bits; uint8_t first, last, height, ascent, rle; } dt_font_t;
+// Simplified Chinese: Fusion Pixel Font, one 12 px 1-bit table drawn at 1x, 2x
+// or 3x (integer scaling, so the glyphs stay pixel sharp). See tools/dtcjk.py.
+typedef struct { uint16_t code; uint16_t off; uint8_t w, h; int8_t xo, yo; uint8_t adv; } dt_cjk_glyph_t;
+typedef struct { const dt_cjk_glyph_t *g; uint16_t n; const uint8_t *bits; uint8_t size; } dt_cjk_font_t;
+extern const dt_cjk_font_t dt_cjk_font;
+const dt_cjk_glyph_t *dt_cjk_glyph(uint16_t code);
+const char *dt_translate(const char *s);
 
 extern const dt_font_t dt_font_huge;   // 700 70px, line 88
 extern const dt_font_t dt_font_title;   // 700 28px, line 36

@@ -33,7 +33,8 @@ report.
    ```
    cd tools/sim
    gcc -O1 -w -I../.. -I../../vna_modules -o dt_sim dt_sim.c \
-       ../../vna_modules/dt_screens.c ../../vna_modules/dt_gfx.c ../../vna_modules/dt_fonts.c -lm
+       ../../vna_modules/dt_screens.c ../../vna_modules/dt_gfx.c ../../vna_modules/dt_fonts.c \
+       ../../vna_modules/dt_cjk.c ../../vna_modules/dt_i18n.c -lm
    mkdir -p out && ./dt_sim
    ```
    It must end with `ALL PASSED`. Screenshots of every screen land in `out/`.

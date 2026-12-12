@@ -156,11 +156,27 @@ static const dt_glyph_t *glyph(const dt_font_t *f, uint8_t ch) {
   return &f->g[ch - f->first];
 }
 
+static uint16_t utf8_next(const char **s) {
+  const uint8_t *p = (const uint8_t *)*s;
+  uint16_t c;
+  if (p[0] <= 0x84) { *s += 1; return p[0]; }
+  if ((p[0] & 0xe0) == 0xc0 && p[1]) { c = (uint16_t)((p[0] & 0x1f) << 6 | (p[1] & 0x3f)); *s += 2; return c; }
+  if ((p[0] & 0xf0) == 0xe0 && p[1] && p[2]) { c = (uint16_t)((p[0] & 0x0f) << 12 | (p[1] & 0x3f) << 6 | (p[2] & 0x3f)); *s += 3; return c; }
+  *s += 1; return '?';
+}
+
+// Integer scale of the 12 px Chinese table: 1x for body text, 2x for menu
+// labels (dt_font_big), 3x for page titles (dt_font_title). Nearest-neighbour
+// scaling keeps a pixel font perfectly sharp.
+static int cjk_scale(const dt_font_t *f) { return f->height >= 30 ? 3 : f->height >= 21 ? 2 : 1; }
+
 static int text_width_px(const dt_font_t *f, const char *s) {
   int w = 0;
-  for (; *s; s++) {
-    const dt_glyph_t *g = glyph(f, (uint8_t)*s);
-    if (g) w += g->adv;
+  s = dt_translate(s);
+  while (*s) {
+    uint16_t c = utf8_next(&s);
+    if (c <= 0x84) { const dt_glyph_t *g = glyph(f, (uint8_t)c); if (g) w += g->adv; }
+    else { const dt_cjk_glyph_t *g = dt_cjk_glyph(c); w += g ? g->adv * cjk_scale(f) : glyph(f, '?')->adv; }
   }
   return w;
 }
@@ -172,13 +188,15 @@ int dt_text_width(const dt_font_t *f, const char *s) {
 
 void dt_text(int x, int y, const dt_font_t *f, dt_color_t c, int align, const char *s) {
   if (!s || !*s) return;
+  const char *tr = dt_translate(s);
+  if (tr != s) s = dt_strdup(tr);
   int w = text_width_px(f, s);
   x = DT_PX(x);
   if (align == DT_CENTER) x -= w / 2;
   else if (align == DT_RIGHT) x -= w;
   dt_prim_t *p = add(P_TEXT, c);
   if (!p) return;
-  // A font's height is in layout pixels; scaled glyphs can round a pixel or two past it
+  // A font's height is in layout pixels
   p->x = x; p->y = DT_PX(y); p->w = w; p->h = DT_SCALE2 == 2 ? f->height : DT_PX(f->height) + 2;
   p->u.t.f = f; p->u.t.s = s;
 }
@@ -260,13 +278,38 @@ static void draw_glyph(int gx, int gy, const dt_font_t *f, const dt_glyph_t *g, 
   }
 }
 
+// One 12 px Chinese glyph, enlarged by an integer factor: every source pixel
+// becomes a scale x scale square, so the result stays sharp.
+static void draw_cjk(int x, int y, const dt_cjk_glyph_t *g, int scale, dt_color_t c) {
+  int stride = (g->w + 7) >> 3;
+  const uint8_t *bits = dt_cjk_font.bits + g->off;
+  for (int r = 0; r < g->h; r++)
+    for (int col = 0; col < g->w; col++)
+      if (bits[r * stride + (col >> 3)] & (0x80 >> (col & 7)))
+        fill(x + col * scale, y + r * scale, scale, scale, c);
+}
+
 static void draw_text(const dt_prim_t *p) {
   int x = p->x;
-  for (const char *s = p->u.t.s; *s; s++) {
-    const dt_glyph_t *g = glyph(p->u.t.f, (uint8_t)*s);
-    if (!g) continue;
-    draw_glyph(x + g->xo, p->y + g->yo, p->u.t.f, g, p->c);
-    x += g->adv;
+  const char *s = p->u.t.s;
+  while (*s) {
+    uint16_t c = utf8_next(&s);
+    if (c <= 0x84) {
+      const dt_glyph_t *g = glyph(p->u.t.f, (uint8_t)c);
+      if (g) { draw_glyph(x + g->xo, p->y + g->yo, p->u.t.f, g, p->c); x += g->adv; }
+    } else {
+      const dt_cjk_glyph_t *g = dt_cjk_glyph(c);
+      if (g) {
+        int scale = cjk_scale(p->u.t.f);
+        int gy = p->y + (p->u.t.f->height - dt_cjk_font.size * scale) / 2 + g->yo * scale;
+        draw_cjk(x + g->xo * scale, gy, g, scale, p->c);
+        x += g->adv * scale;
+      } else {
+        const dt_glyph_t *q = glyph(p->u.t.f, '?');
+        draw_glyph(x + q->xo, p->y + q->yo, p->u.t.f, q, p->c);
+        x += q->adv;
+      }
+    }
   }
 }
 

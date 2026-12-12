@@ -4,6 +4,7 @@
 
 1. **Atkinson Hyperlegible** (Regular and Bold), Copyright 2020 Braille Institute of America, Inc., under the SIL Open Font License 1.1 (full text below). The bitmaps in `dt_fonts.c` are a modified version (rasterized and converted), so per the OFL they are not distributed under the Reserved Font Name; the firmware does not call them Atkinson Hyperlegible.
 2. **DejaVu Sans** (only the Ohm sign), Bitstream Vera / DejaVu license (excerpt below).
+3. **Fusion Pixel Font 12px** (Simplified Chinese UI glyph subset in `dt_cjk.c`), Copyright (c) 2022 TakWolf, SIL Open Font License 1.1; see `LICENSE-OFL-FusionPixel.txt`. The subset is converted to 1-bit bitmaps and drawn at 1x, 2x or 3x, so the glyphs stay pixel sharp.
 
 ---
 

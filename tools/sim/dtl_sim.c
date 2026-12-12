@@ -458,12 +458,12 @@ int main(int argc, char **argv) {
   // The OPEN step is not judged alone (no fixed number tells an OPEN from a LOAD on every unit,
   // issue #45): a LOAD fitted there is caught at the SHORT step, which sends you back to OPEN.
   attached = PART_LOAD; push(); expect("a LOAD at the OPEN step: no warning yet, on to SHORT", L.cal_warn == 0 && L.cal_step == 1);
-  attached = PART_SHORT; keyl("MEASURE"); expect("the SHORT step shows the OPEN step read a LOAD", L.cal_warn == 4 && L.cal_step == 1); screen("cal_redo_open");
-  keyl("REDO"); expect("REDO goes back to the OPEN step", L.cal_step == 0 && L.cal_warn == 0);
-  attached = PART_OPEN; keyl("MEASURE"); expect("OPEN measured, on to SHORT", L.cal_step == 1 && L.cal_warn == 0);
-  attached = PART_LOAD; keyl("MEASURE"); expect("a LOAD at the SHORT step is caught", L.cal_warn == 3 && L.cal_step == 1); screen("cal_wrong_part");
-  attached = PART_OPEN; keyl("MEASURE"); expect("an OPEN at the SHORT step is caught", L.cal_warn == 1 && L.cal_step == 1);
-  attached = PART_SHORT; keyl("MEASURE"); attached = PART_LOAD; keyl("MEASURE");
+  attached = PART_SHORT; keyl("测量"); expect("the SHORT step shows the OPEN step read a LOAD", L.cal_warn == 4 && L.cal_step == 1); screen("cal_redo_open");
+  keyl("重做"); expect("REDO goes back to the OPEN step", L.cal_step == 0 && L.cal_warn == 0);
+  attached = PART_OPEN; keyl("测量"); expect("OPEN measured, on to SHORT", L.cal_step == 1 && L.cal_warn == 0);
+  attached = PART_LOAD; keyl("测量"); expect("a LOAD at the SHORT step is caught", L.cal_warn == 3 && L.cal_step == 1); screen("cal_wrong_part");
+  attached = PART_OPEN; keyl("测量"); expect("an OPEN at the SHORT step is caught", L.cal_warn == 1 && L.cal_step == 1);
+  attached = PART_SHORT; keyl("测量"); attached = PART_LOAD; keyl("测量");
   expect("calibrated and saved", L.view == LV_CAL_DONE && !L.cal_bad && slot_used[0]); screen("cal_done");
   printf("1b. A unit with a small raw signal (issue #45): the right parts give no warning\n");
   {
@@ -471,17 +471,17 @@ int main(int argc, char **argv) {
     raw_scale = 0.094;
     long_push(); L.sel = LM_CAL; push(); push();
     expect("calibration started", L.view == LV_CAL_STEP && L.cal_step == 0);
-    attached = PART_OPEN; keyl("MEASURE"); expect("OPEN: no warning", L.cal_warn == 0 && L.cal_step == 1);
-    attached = PART_SHORT; keyl("MEASURE"); expect("SHORT: no warning", L.cal_warn == 0 && L.cal_step == 2);
-    attached = PART_LOAD; keyl("MEASURE"); expect("LOAD: no warning, calibrated and saved", L.view == LV_CAL_DONE && !L.cal_bad && slot_used[0]);
+    attached = PART_OPEN; keyl("测量"); expect("OPEN: no warning", L.cal_warn == 0 && L.cal_step == 1);
+    attached = PART_SHORT; keyl("测量"); expect("SHORT: no warning", L.cal_warn == 0 && L.cal_step == 2);
+    attached = PART_LOAD; keyl("测量"); expect("LOAD: no warning, calibrated and saved", L.view == LV_CAL_DONE && !L.cal_bad && slot_used[0]);
     long_push(); L.sel = LM_CAL; push(); push();
-    attached = PART_OPEN; keyl("MEASURE"); attached = PART_LOAD; keyl("MEASURE");
+    attached = PART_OPEN; keyl("测量"); attached = PART_LOAD; keyl("测量");
     expect("a LOAD at the SHORT step is still caught on this unit", L.cal_warn == 3 && L.cal_step == 1);
-    attached = PART_SHORT; keyl("MEASURE"); attached = PART_LOAD; keyl("MEASURE");
+    attached = PART_SHORT; keyl("测量"); attached = PART_LOAD; keyl("测量");
     expect("calibrated again", L.view == LV_CAL_DONE && !L.cal_bad);
     raw_scale = 1.0;
     long_push(); L.sel = LM_CAL; push(); push();
-    attached = PART_OPEN; keyl("MEASURE"); attached = PART_SHORT; keyl("MEASURE"); attached = PART_LOAD; keyl("MEASURE");
+    attached = PART_OPEN; keyl("测量"); attached = PART_SHORT; keyl("测量"); attached = PART_LOAD; keyl("测量");
     expect("back on a normal unit: calibrated and saved", L.view == LV_CAL_DONE && !L.cal_bad && slot_used[0]);
     (void)keep;
   }
@@ -489,30 +489,30 @@ int main(int argc, char **argv) {
   bool keep1 = slot_used[1], keep2 = slot_used[2];   // the tests after this expect only what was calibrated before it
   real_h = 1;
   for (int r = 0; r < 3; r++) {
-    static const char *const rn[3] = {"HF ALL", "VHF/UHF", "LoRa"};
+    static const char *const rn[3] = {"HF 全段", "VHF/UHF", "LoRa"};
     char t[96];
     for (int worse = 0; worse < 2; worse++) {
       load_scale = worse ? 1.6 : 1.0;                // a unit whose LOAD reads 60% larger (one such H: issue #45)
 #define CALSTART() do { for (int g = 0; g < 4 && L.view != LV_MENU; g++) long_push(); L.sel = LM_CAL; push(); L.sel = r; push(); } while (0)
 #define T(x) (snprintf(t, sizeof t, "%s%s: %s", rn[r], worse ? " (worse unit)" : "", x), t)
       CALSTART(); expect(T("started on the range"), L.view == LV_CAL_STEP && L.cal_step == 0 && L.cal_range == r);
-      attached = PART_OPEN; keyl("MEASURE"); attached = PART_SHORT; keyl("MEASURE");
+      attached = PART_OPEN; keyl("测量"); attached = PART_SHORT; keyl("测量");
       expect(T("OPEN then SHORT accepted"), L.cal_step == 2 && !L.cal_warn);
-      attached = PART_LOAD; keyl("MEASURE"); expect(T("LOAD accepted, calibration done"), L.view == LV_CAL_DONE);
-      CALSTART(); attached = PART_LOAD; keyl("MEASURE"); expect(T("LOAD at the OPEN step passes for now"), L.cal_step == 1 && !L.cal_warn);
-      attached = PART_SHORT; keyl("MEASURE");
+      attached = PART_LOAD; keyl("测量"); expect(T("LOAD accepted, calibration done"), L.view == LV_CAL_DONE);
+      CALSTART(); attached = PART_LOAD; keyl("测量"); expect(T("LOAD at the OPEN step passes for now"), L.cal_step == 1 && !L.cal_warn);
+      attached = PART_SHORT; keyl("测量");
       if (L.cal_warn == 4) expect(T("...and is caught at the SHORT step"), 1);
       else {                                         // not clear yet on this range: the LOAD step settles it
         expect(T("...SHORT step says nothing where it is not clear"), L.cal_step == 2 && !L.cal_warn);
-        attached = PART_LOAD; keyl("MEASURE"); expect(T("...and is caught at the LOAD step"), L.cal_step == 2 && L.cal_warn == 4);
-        keyl("REDO"); expect(T("...REDO goes back to OPEN"), L.cal_step == 0 && !L.cal_warn);
+        attached = PART_LOAD; keyl("测量"); expect(T("...and is caught at the LOAD step"), L.cal_step == 2 && L.cal_warn == 4);
+        keyl("重做"); expect(T("...REDO goes back to OPEN"), L.cal_step == 0 && !L.cal_warn);
       }
-      CALSTART(); attached = PART_OPEN; keyl("MEASURE"); attached = PART_LOAD; keyl("MEASURE");
+      CALSTART(); attached = PART_OPEN; keyl("测量"); attached = PART_LOAD; keyl("测量");
       expect(T("LOAD at the SHORT step caught"), L.cal_warn == 3);
-      CALSTART(); attached = PART_OPEN; keyl("MEASURE"); keyl("MEASURE"); expect(T("OPEN left on at the SHORT step caught"), L.cal_warn == 1);
-      CALSTART(); attached = PART_OPEN; keyl("MEASURE"); attached = PART_SHORT; keyl("MEASURE"); keyl("MEASURE");
+      CALSTART(); attached = PART_OPEN; keyl("测量"); keyl("测量"); expect(T("OPEN left on at the SHORT step caught"), L.cal_warn == 1);
+      CALSTART(); attached = PART_OPEN; keyl("测量"); attached = PART_SHORT; keyl("测量"); keyl("测量");
       expect(T("SHORT left on at the LOAD step caught"), L.cal_warn == 2);
-      attached = PART_OPEN; keyl("MEASURE"); expect(T("OPEN at the LOAD step caught"), L.cal_warn == 1);
+      attached = PART_OPEN; keyl("测量"); expect(T("OPEN at the LOAD step caught"), L.cal_warn == 1);
 #undef T
 #undef CALSTART
     }
@@ -520,22 +520,22 @@ int main(int argc, char **argv) {
   printf("1d. A weak unit near 1 GHz (issue #72): a correct kit calibrates, wrong parts are still caught\n");
   real_h = 2; load_scale = 1.0;
 #define CALSTART() do { for (int g = 0; g < 4 && L.view != LV_MENU; g++) long_push(); L.sel = LM_CAL; push(); L.sel = 2; push(); } while (0)
-  CALSTART(); attached = PART_OPEN; keyl("MEASURE"); attached = PART_SHORT; keyl("MEASURE");
+  CALSTART(); attached = PART_OPEN; keyl("测量"); attached = PART_SHORT; keyl("测量");
   expect("weak unit: OPEN then SHORT accepted", L.cal_step == 2 && !L.cal_warn);
-  attached = PART_LOAD; keyl("MEASURE"); expect("weak unit: LOAD accepted, calibration done", L.view == LV_CAL_DONE);
-  CALSTART(); attached = PART_LOAD; keyl("MEASURE"); attached = PART_SHORT; keyl("MEASURE");
+  attached = PART_LOAD; keyl("测量"); expect("weak unit: LOAD accepted, calibration done", L.view == LV_CAL_DONE);
+  CALSTART(); attached = PART_LOAD; keyl("测量"); attached = PART_SHORT; keyl("测量");
   expect("weak unit: LOAD at the OPEN step caught at the SHORT step", L.cal_warn == 4);
-  keyl("IGNORE"); expect("...and that warning can be ignored", L.cal_step == 2 && !L.cal_warn);
-  CALSTART(); attached = PART_OPEN; keyl("MEASURE"); attached = PART_LOAD; keyl("MEASURE");
+  keyl("忽略"); expect("...and that warning can be ignored", L.cal_step == 2 && !L.cal_warn);
+  CALSTART(); attached = PART_OPEN; keyl("测量"); attached = PART_LOAD; keyl("测量");
   expect("weak unit: LOAD at the SHORT step caught", L.cal_warn == 3);
-  CALSTART(); attached = PART_OPEN; keyl("MEASURE"); keyl("MEASURE"); expect("weak unit: OPEN left on at the SHORT step caught", L.cal_warn == 1);
-  CALSTART(); attached = PART_OPEN; keyl("MEASURE"); attached = PART_SHORT; keyl("MEASURE"); keyl("MEASURE");
+  CALSTART(); attached = PART_OPEN; keyl("测量"); keyl("测量"); expect("weak unit: OPEN left on at the SHORT step caught", L.cal_warn == 1);
+  CALSTART(); attached = PART_OPEN; keyl("测量"); attached = PART_SHORT; keyl("测量"); keyl("测量");
   expect("weak unit: SHORT left on at the LOAD step caught", L.cal_warn == 2);
-  attached = PART_OPEN; keyl("MEASURE"); expect("weak unit: OPEN at the LOAD step caught, as OPEN and LOAD alike", L.cal_step == 2 && L.cal_warn == 4);
-  keyl("IGNORE"); expect("...IGNORE finishes the calibration all the same", L.view == LV_CAL_DONE);
+  attached = PART_OPEN; keyl("测量"); expect("weak unit: OPEN at the LOAD step caught, as OPEN and LOAD alike", L.cal_step == 2 && L.cal_warn == 4);
+  keyl("忽略"); expect("...IGNORE finishes the calibration all the same", L.view == LV_CAL_DONE);
 #undef CALSTART
   real_h = 0; load_scale = 1.0;
-  for (int r = 2; r >= 0; r--) { for (int g = 0; g < 4 && L.view != LV_MENU; g++) long_push(); L.sel = LM_CAL; push(); L.sel = r; push(); attached = PART_OPEN; keyl("MEASURE"); attached = PART_SHORT; keyl("MEASURE"); attached = PART_LOAD; keyl("MEASURE"); }
+  for (int r = 2; r >= 0; r--) { for (int g = 0; g < 4 && L.view != LV_MENU; g++) long_push(); L.sel = LM_CAL; push(); L.sel = r; push(); attached = PART_OPEN; keyl("测量"); attached = PART_SHORT; keyl("测量"); attached = PART_LOAD; keyl("测量"); }
   slot_used[1] = keep1; slot_used[2] = keep2;
   for (int g = 0; g < 4 && L.view != LV_MENU; g++) long_push();
 
@@ -585,7 +585,7 @@ int main(int argc, char **argv) {
   attached = PART_LOAD; loop_once(); loop_once(); screen("smith_load");
   attached = PART_OPEN; loop_once(); loop_once(); screen("smith_open");
   attached = PART_ANTENNA; loop_once();
-  keyl("MENU"); expect("MENU goes back to the menu on Smith Chart", L.view == LV_MENU && L.sel == LM_SMITH);
+  keyl("菜单"); expect("MENU goes back to the menu on Smith Chart", L.view == LV_MENU && L.sel == LM_SMITH);
 #endif
   printf("3b. HF Overview (an EFHW for 40/20/15/10 m)\n");
   {
@@ -600,7 +600,7 @@ int main(int argc, char **argv) {
     long_push(); L.sel = LM_HF;
     { bool u = slot_used[0]; slot_used[0] = false; push();
       expect("no HF calibration: says so, sweep left alone", L.view == LV_HF && !L.hf_ok); screen("hf_no_cal");
-      keyl("CAL"); expect("CAL goes to Calibrate", L.view == LV_CAL_SETUP); slot_used[0] = u; }
+      keyl("校准"); expect("CAL goes to Calibrate", L.view == LV_CAL_SETUP); slot_used[0] = u; }
     long_push(); L.sel = LM_HF; push(); loop_once();
     expect("HF Overview sweeps 1.5-31 MHz", L.view == LV_HF && L.hf_ok && frequency0 == 1500000 && frequency1 == 31000000 && L.have);
     // As on the device: opened with no sweep yet, then only sweep redraws. The band
@@ -624,7 +624,7 @@ int main(int argc, char **argv) {
     tap(L_CHART_X + (int)((21.3e6 - 1.5e6) / 29.5e6 * (L_CHART_W - 1)), 100);
     expect("a tap on the chart moves the marker to 15m", l_hf_band_at(getFrequency(L.marker)) == 7);
     screen("hf_marker_15m");
-    keyl("CHECK"); loop_once();
+    keyl("检测"); loop_once();
     expect("CHECK opens Antenna Check on 15m", L.view == LV_CHECK && dt_band == 7 && frequency0 < 21000000 && frequency1 > 21450000);
     screen("hf_zoom_15m");
     // Back out of HF Overview restores the band's own sweep
@@ -635,8 +635,8 @@ int main(int argc, char **argv) {
   }
   printf("4. Tune Mode\n");
   long_push(); L.sel = LM_TUNE; push(); loop_once(); loop_once();
-  expect("tune open", L.view == LV_TUNE && L.tune_f > 14000000 && L.tune_f < 14400000); live_check("tune");
-  jog(1); live_check("tune after a step"); screen("tune");
+  expect("tune open", L.view == LV_TUNE && L.tune_f > 14000000 && L.tune_f < 14400000); live_check("调谐");
+  jog(1); live_check("tune after a step"); screen("调谐");
   printf("4b. Jog held: keeps going\n");
   {
     long_push(); l_go(LV_BANDS, 0);           // a list longer than the menu, now that it is short (issue #97)
@@ -662,8 +662,8 @@ int main(int argc, char **argv) {
   long_push(); L.sel = LM_CABLE; push(); screen("cable_start");
   attached = PART_CABLE; cab_len = 15.39; cab_vf = 0.66; cab_k = 0.173; cab_end = 1;
   while (L_CFG_COAX != 0) jog(1);
-  keyl("MEASURE"); expect("50 ft RG-58 open", (L.cab.flags & DT_CABLE_VALID) && !(L.cab.flags & DT_CABLE_SHORT)); screen("cable_open");
-  cab_end = -1; keyl("MEASURE"); expect("shorted far end", L.cab.flags & DT_CABLE_SHORT); screen("cable_short");
+  keyl("测量"); expect("50 ft RG-58 open", (L.cab.flags & DT_CABLE_VALID) && !(L.cab.flags & DT_CABLE_SHORT)); screen("cable_open");
+  cab_end = -1; keyl("测量"); expect("shorted far end", L.cab.flags & DT_CABLE_SHORT); screen("cable_short");
   printf("5b. Coax Test\n");
   long_push(); L.sel = LM_COAX; push(); screen("coax_length");
   L_CFG_FLAGS &= (uint8_t)~L_FLAG_METRES;            // feet
@@ -671,62 +671,62 @@ int main(int argc, char **argv) {
   expect("length entered: 50.0 ft", L.cx_len10 == 500);
   live_check("coax length");
   screen("coax_length_set");
-  keyl("MENU"); expect("MENU on the length step goes back to the menu", L.view == LV_MENU && L.sel == LM_COAX);
+  keyl("菜单"); expect("MENU on the length step goes back to the menu", L.view == LV_MENU && L.sel == LM_COAX);
   push(); expect("back in Coax Test, length kept", L.view == LV_COAX && L.cx_len10 == 500);
   { int was = L.cx_lstep; tap(120, 120); expect("tapping STEP changes the step", L.cx_lstep == (was + 1) % 3); }
-  keyl("NEXT"); expect("on to the open step", L.cx_step == 1); screen("coax_open");
+  keyl("下一步"); expect("on to the open step", L.cx_step == 1); screen("coax_open");
   attached = PART_CABLE; cab_len = 15.24; cab_vf = 0.66; cab_k = 0.173; cab_z0 = 50; cab_end = -1;
-  keyl("MEASURE"); expect("open step refuses a shorted far end", L.cx_step == 1 && L.cx_err == L_CX_SHORTED); screen("coax_open_shorted");
-  cab_end = 1; keyl("MEASURE"); expect("open measured", L.cx_step == 2 && !L.cx_err);
-  keyl("MEASURE"); expect("short step warns when the far end is still open", L.cx_step == 2 && L.cx_err == L_CX_NOSHORT); screen("coax_not_shorted");
-  cab_end = -1; keyl("MEASURE"); expect("results", L.cx_step == 3);
+  keyl("测量"); expect("open step refuses a shorted far end", L.cx_step == 1 && L.cx_err == L_CX_SHORTED); screen("coax_open_shorted");
+  cab_end = 1; keyl("测量"); expect("open measured", L.cx_step == 2 && !L.cx_err);
+  keyl("测量"); expect("short step warns when the far end is still open", L.cx_step == 2 && L.cx_err == L_CX_NOSHORT); screen("coax_not_shorted");
+  cab_end = -1; keyl("测量"); expect("results", L.cx_step == 3);
   printf("   Z0 %.2f ohm (50), VF %.3f (0.66)\n", L.cx_z0, 2 * l_cx_len_m() / (299792458.0 * L.cx.delay));
   expect("Z0 within 3% of 50", fabsf(L.cx_z0 - 50) < 1.5f);
   expect("VF within 0.02 of 0.66", fabsf(2 * l_cx_len_m() / (299792458.0f * L.cx.delay) - 0.66f) < 0.02f);
   screen("coax_result");
   // A 75 ohm cable, 20 m of RG-6 (VF 0.85), no length given
-  keyl("AGAIN"); L.cx_len10 = 0; keyl("NEXT");
-  cab_len = 20; cab_vf = 0.85; cab_k = 0.12; cab_z0 = 75; cab_end = 1; keyl("MEASURE");
-  cab_end = -1; keyl("MEASURE");
+  keyl("重测"); L.cx_len10 = 0; keyl("下一步");
+  cab_len = 20; cab_vf = 0.85; cab_k = 0.12; cab_z0 = 75; cab_end = 1; keyl("测量");
+  cab_end = -1; keyl("测量");
   printf("   75 ohm: Z0 %.2f\n", L.cx_z0);
   expect("Z0 within 3% of 75", fabsf(L.cx_z0 - 75) < 2.25f);
   screen("coax_result_75");
   // A short jumper: 1 m of 50 ohm (the VHF/UHF sweep does it)
-  keyl("AGAIN"); L.cx_len10 = 33; keyl("NEXT");
-  cab_len = 1.0; cab_vf = 0.66; cab_k = 0.173; cab_z0 = 50; cab_end = 1; keyl("MEASURE");
-  cab_end = -1; keyl("MEASURE");
+  keyl("重测"); L.cx_len10 = 33; keyl("下一步");
+  cab_len = 1.0; cab_vf = 0.66; cab_k = 0.173; cab_z0 = 50; cab_end = 1; keyl("测量");
+  cab_end = -1; keyl("测量");
   printf("   1 m jumper: Z0 %.2f, VF %.3f\n", L.cx_z0, 2 * l_cx_len_m() / (299792458.0 * L.cx.delay));
   expect("1 m jumper: Z0 within 5% of 50", fabsf(L.cx_z0 - 50) < 2.5f);
-  cab_z0 = 50; attached = PART_ANTENNA; keyl("MENU");
+  cab_z0 = 50; attached = PART_ANTENNA; keyl("菜单");
   printf("6. Menu, About, easter egg\n");
   { // UP/DOWN keys page through a list; the jog moves one row
     __typeof__(L) saved = L;
     l_go(LV_BANDS, 0); loop_once();
     int pages = (DT_BAND_COUNT + L_ROWS - 1) / L_ROWS;
     expect("the band list is longer than a page", DT_BAND_COUNT > L_ROWS);
-    keyl("DOWN"); expect("DOWN: next page, its first row", L.sel == L_ROWS && L.top == L_ROWS && L.view == LV_BANDS);
-    for (int i = 1; i < pages; i++) keyl("DOWN");
+    keyl("下移"); expect("DOWN: next page, its first row", L.sel == L_ROWS && L.top == L_ROWS && L.view == LV_BANDS);
+    for (int i = 1; i < pages; i++) keyl("下移");
     expect("DOWN on the last page wraps to the first", L.sel == 0 && L.top == 0);
-    keyl("UP"); expect("UP on the first page wraps to the last", L.top == (pages - 1) * L_ROWS && L.sel == L.top);
+    keyl("上移"); expect("UP on the first page wraps to the last", L.top == (pages - 1) * L_ROWS && L.sel == L.top);
     jog(-1); expect("the jog still moves one row after paging", L.sel == (pages - 1) * L_ROWS - 1);
     L.sel = 0; L.top = 0; loop_once();
     for (int i = 0; i < L_ROWS + 2; i++) jog(1);
     loop_once(); expect("the jog scrolls the page part way", L.top > 0 && L.top < L_ROWS);
-    keyl("UP"); expect("UP on a part-scrolled page goes to its start", L.top == 0 && L.sel == 0);
+    keyl("上移"); expect("UP on a part-scrolled page goes to its start", L.top == 0 && L.sel == 0);
     long_push(); L.sel = LM_CAL; push(); expect("calibrate list open", L.view == LV_CAL_SETUP);
-    keyl("DOWN"); expect("a list that fits on one page: DOWN still moves one row", L.sel == 1);
-    keyl("UP"); expect("and UP one row", L.sel == 0);
+    keyl("下移"); expect("a list that fits on one page: DOWN still moves one row", L.sel == 1);
+    keyl("上移"); expect("and UP one row", L.sel == 0);
     l_go(LV_BANDS, L_ROWS + 3); loop_once();
     expect("opening a list on a row: the page UP/DOWN would show", L.top == L_ROWS && L.sel == L_ROWS + 3);
     L = saved;
   }
   // issue #97: the settings live under Settings, as on the H4
   for (int g = 0; g < 4 && L.view != LV_MENU; g++) long_push();
-  expect("main menu: the screens, Calibrate, then Settings", l_list_len() == LM_MAIN_N && !strcmp(l_menu_label(LM_MAIN_N - 1), "Settings") && LM_MAIN_N <= L_ROWS + 1);
+  expect("main menu: the screens, Calibrate, then Settings", l_list_len() == LM_MAIN_N && !strcmp(l_menu_label(LM_MAIN_N - 1), "设置") && LM_MAIN_N <= L_ROWS + 1);
   L.sel = LM_SET; push(); expect("Settings opens its own list", L.view == LV_SETTINGS && L.sel == 0 && l_list_len() == LM_SET_N);
-  expect("Settings lists Generator to About", !strcmp(l_set_label(0), "Generator") && !strcmp(l_set_label(LM_SET_N - 1), "About"));
+  expect("Settings lists Generator to About", !strcmp(l_set_label(0), "发生器") && !strcmp(l_set_label(LM_SET_N - 1), "关于"));
   long_push(); expect("long push in Settings: the main menu, on Settings", L.view == LV_MENU && L.sel == LM_SET);
-  push(); keyl("MENU"); expect("MENU key in Settings: the main menu, on Settings", L.view == LV_MENU && L.sel == LM_SET);
+  push(); keyl("菜单"); expect("MENU key in Settings: the main menu, on Settings", L.view == LV_MENU && L.sel == LM_SET);
   push(); L.sel = SX(LM_GEN); screen("menu_gen");
   expect("portrait rotation set", rotation == L_ROT_PORTRAIT);
   for (int i = 0; i < 3; i++) jog(1); screen("menu_scrolled");
@@ -735,8 +735,8 @@ int main(int argc, char **argv) {
   push(); expect("second press enters firmware mode", dfu_entered == 1);
   // issue #20: the stock USB / SERIAL connection flag, which DipStick had no way to change
   L.sel = SX(LM_LINK); { int sv = config_saves; screen("menu_link");
-    expect("PC link shown as USB", !strcmp(l_menu_label(LM_LINK), "PC link") && !strcmp(l_menu_value(LM_LINK), "USB"));
-    push(); expect("PC link -> serial port, console moved, saved", sim_serial == 1 && sim_console_resets == 1 && config_saves > sv && !strcmp(l_menu_value(LM_LINK), "serial port"));
+    expect("PC link shown as USB", !strcmp(l_menu_label(LM_LINK), "PC 连接") && !strcmp(l_menu_value(LM_LINK), "USB"));
+    push(); expect("PC link -> serial port, console moved, saved", sim_serial == 1 && sim_console_resets == 1 && config_saves > sv && !strcmp(l_menu_value(LM_LINK), "串口"));
     screen("menu_link_serial");
     push(); expect("PC link back to USB", sim_serial == 0 && !strcmp(l_menu_value(LM_LINK), "USB")); }
   // issue #19: touch calibration started by tapping its row must wait for that finger to lift
@@ -768,16 +768,16 @@ int main(int argc, char **argv) {
     expect("freed: lifted, nothing else happened", L.view == LV_MENU && !sim_finger_down()); }
   L.sel = LM_SET; push(); L.sel = SX(LM_ABOUT); push(); for (int i = 0; i < 5; i++) tap(120, 160);
   expect("DUDE APPROVED after 5 taps", L.about_taps == 5); screen("about");
-  keyl("BACK"); expect("BACK on About: Settings, on About", L.view == LV_SETTINGS && L.sel == SX(LM_ABOUT));
+  keyl("返回"); expect("BACK on About: Settings, on About", L.view == LV_SETTINGS && L.sel == SX(LM_ABOUT));
   for (int g = 0; g < 4 && L.view != LV_MENU; g++) long_push();
   L.view = LV_BANDS; L.sel = 20; screen("bands");
   printf("6b. Power on: last band (default) or menu\n");
   {
     l_open_band(5); L.view = LV_MENU;
-    expect("default is last band", !(L_CFG_BAND & L_BAND_PWR_MENU) && !strcmp(l_menu_value(LM_PWR), "last band"));
+    expect("default is last band", !(L_CFG_BAND & L_BAND_PWR_MENU) && !strcmp(l_menu_value(LM_PWR), "上次频段"));
     dt_ui_start(); expect("power on with last band: Antenna Check on 20m", L.view == LV_CHECK && dt_band == 5);
     long_push(); L.sel = LM_SET; push(); L.sel = SX(LM_PWR); { int sv = config_saves; push();
-      expect("Power on -> menu, saved", (L_CFG_BAND & L_BAND_PWR_MENU) && config_saves == sv + 1 && !strcmp(l_menu_value(LM_PWR), "menu")); }
+      expect("Power on -> menu, saved", (L_CFG_BAND & L_BAND_PWR_MENU) && config_saves == sv + 1 && !strcmp(l_menu_value(LM_PWR), "菜单")); }
     screen("menu_power_on");
     l_open_band(7); expect("saving another band keeps the setting", (L_CFG_BAND & L_BAND_PWR_MENU) && (L_CFG_BAND & 0x1F) == 8);
     { int r = dt_itu; l_itu_store(DT_ITU_R1); l_itu_store(DT_ITU_R3); l_itu_store(r);
@@ -793,9 +793,9 @@ int main(int argc, char **argv) {
     const dt_font_t *f = &dt_font_smallb;
     int tight = 0, bw = l_width_f(f, "100%");
     for (int b = 0; b < DT_BAND_COUNT; b++)
-      if (24 + l_width_f(f, "ANTENNA CHECK") + 4 > L_W - 4 - bw - 6 - l_width_f(f, dt_bands[b].name)) { tight++; printf("   too long: %s\n", dt_bands[b].name); }
+      if (24 + l_width_f(f, "天线检测") + 4 > L_W - 4 - bw - 6 - l_width_f(f, dt_bands[b].name)) { tight++; printf("   too long: %s\n", dt_bands[b].name); }
     for (int r = 0; r < L_CAL_PRESETS; r++)
-      if (24 + l_width_f(f, "CALIBRATE") + 4 > L_W - 4 - bw - 6 - l_width_f(f, l_cal_ranges[r].name)) tight++;
+      if (24 + l_width_f(f, "校准") + 4 > L_W - 4 - bw - 6 - l_width_f(f, l_cal_ranges[r].name)) tight++;
     expect("title, band name and battery fit side by side", tight == 0);
     sim_vbat = 3950; L.view = LV_MENU; L.sel = LM_CHECK; screen("menu_battery");
     expect("3.95 V shows 83%", l_bat_pct == 83 && l_bat_w == bw);
@@ -817,7 +817,7 @@ int main(int argc, char **argv) {
     sim_vbat = 3950;
   }
   printf("8. Text drawing cost\n");
-  text_cost("12.34", 5); text_cost("HIGH", 4); text_cost("Antenna Check", 2); text_cost("Free and open source (GPL).", 1);
+  text_cost("12.34", 5); text_cost("过高", 4); text_cost("天线检测", 2); text_cost("Free and open source (GPL).", 1);
   printf("9. The strip between a list and the keys\n");
   {
     int y0 = L_BAR_H + L_ROWS * L_ROW_H;
@@ -851,7 +851,7 @@ int main(int argc, char **argv) {
     freq_t centre = dt_target_freq;
     tap(120, 120); if (L.dirty || L.live) l_render();
     expect("tapping TARGET opens the number pad, with nothing typed", L.view == LV_KEYPAD && L.kp_target && !L.kp[0]);
-    expect("keys: BACK, RESET, kHz, MHz", !strcmp(sim_keys[0], "BACK") && !strcmp(sim_keys[1], "RESET") && !strcmp(sim_keys[2], "kHz") && !strcmp(sim_keys[3], "MHz"));
+    expect("keys: BACK, RESET, kHz, MHz", !strcmp(sim_keys[0], "返回") && !strcmp(sim_keys[1], "重置") && !strcmp(sim_keys[2], "kHz") && !strcmp(sim_keys[3], "MHz"));
     KP("14.2"); expect("typed 14.2", !strcmp(L.kp, "14.2"));
     KP("."); expect("a second point is ignored", !strcmp(L.kp, "14.2"));
     KP("5<"); expect("the arrow key takes the last digit back", !strcmp(L.kp, "14.2"));
@@ -862,13 +862,13 @@ int main(int argc, char **argv) {
     expect("a frequency outside the sweep is refused, with a reason", L.view == LV_KEYPAD && L.kp_err && dt_target_freq == 14150000);
     screen("keypad_target_error");
     KP("<"); expect("typing again clears the reason", !L.kp_err);
-    keyl("BACK"); expect("BACK leaves the target unchanged", L.view == LV_CHECK && dt_target_freq == 14150000);
+    keyl("返回"); expect("BACK leaves the target unchanged", L.view == LV_CHECK && dt_target_freq == 14150000);
     tap(120, 120); keyl("MHz"); expect("nothing typed, MHz: back unchanged", L.view == LV_CHECK && dt_target_freq == 14150000);
     tap(120, 120); long_push(); expect("a long push in the number pad goes back to Antenna Check", L.view == LV_CHECK && dt_target_freq == 14150000);
     tap(120, 120); KP("14.3"); push(); expect("jog push enters MHz", L.view == LV_CHECK && dt_target_freq == 14300000);
     tap(120, 120); KP("999999999"); KP("9"); expect("nine characters at most", strlen(L.kp) == 9);
     keyl("MHz"); expect("a number far too big is refused, not wrapped round", L.view == LV_KEYPAD && L.kp_err && dt_target_freq == 14300000);
-    keyl("RESET"); expect("RESET: the target back to the mode's frequency", L.view == LV_CHECK && dt_target_freq == centre);
+    keyl("重置"); expect("RESET: the target back to the mode's frequency", L.view == LV_CHECK && dt_target_freq == centre);
     tap(120, 140); expect("a tap on MODE still steps the mode", L.view == LV_CHECK);
     l_tune_open(); loop_once();
     freq_t before = L.tune_f;
@@ -876,7 +876,7 @@ int main(int argc, char **argv) {
     expect("Tune Mode: tapping FREQUENCY opens the number pad, with no RESET key", L.view == LV_KEYPAD && !L.kp_target && !sim_keys[1]);
     expect("...and Tune Mode keeps sweeping its one frequency", sweep_points == SWEEP_POINTS_MIN);
     screen("keypad_tune");
-    keyl("BACK"); expect("BACK leaves the frequency unchanged", L.view == LV_TUNE && L.tune_f == before);
+    keyl("返回"); expect("BACK leaves the frequency unchanged", L.view == LV_TUNE && L.tune_f == before);
     tap(120, 100); KP("146.52"); keyl("MHz"); expect("146.52 MHz typed in Tune Mode", L.view == LV_TUNE && L.tune_f == 146520000);
     tap(120, 100); KP("7074"); keyl("kHz"); expect("7074 kHz typed in Tune Mode", L.view == LV_TUNE && L.tune_f == 7074000);
     tap(120, 100); KP("5"); keyl("kHz"); expect("5 kHz is refused as too low", L.view == LV_KEYPAD && L.kp_err && L.tune_f == 7074000);
@@ -900,28 +900,28 @@ int main(int argc, char **argv) {
       keyl(label); expect(what ": " label " leads to " #ok, (ok)); } while (0)
     l_open_band(5);
     l_go(LV_MENU, 0); L.dirty = true; l_render();
-    expect("Main menu: nothing to leave, then UP, DOWN, OPEN", !sim_keys[0] && !strcmp(sim_keys[1], "UP") && !strcmp(sim_keys[2], "DOWN") && !strcmp(sim_keys[3], "OPEN"));
+    expect("Main menu: nothing to leave, then UP, DOWN, OPEN", !sim_keys[0] && !strcmp(sim_keys[1], "上移") && !strcmp(sim_keys[2], "下移") && !strcmp(sim_keys[3], "打开"));
     tap(30, 300); expect("...and a tap where the first key would be does nothing", L.view == LV_MENU && L.sel == 0);
-    WAYOUT("Antenna Check",          l_go(LV_CHECK, 0),                                    "MENU", L.view == LV_MENU && L.sel == LM_CHECK);
-    WAYOUT("Band list",              l_go(LV_BANDS, 0),                                    "MENU", L.view == LV_MENU);
-    WAYOUT("Tune Mode",              l_tune_open(),                                        "MENU", L.view == LV_MENU && L.sel == LM_TUNE);
-    WAYOUT("SWR Chart",              l_go(LV_CHART, 0),                                    "MENU", L.view == LV_MENU && L.sel == LM_CHART);
-    WAYOUT("HF Overview",            l_hf_open(),                                          "MENU", L.view == LV_MENU && L.sel == LM_HF);
-    l_hf_open(); L.dirty = true; l_render(); expect("HF Overview: the key that opens the band in Antenna Check reads CHECK", sim_keys[3] && !strcmp(sim_keys[3], "CHECK"));
-    WAYOUT("Cable Check",            l_go(LV_CABLE, 0),                                    "MENU", L.view == LV_MENU && L.sel == LM_CABLE);
-    WAYOUT("Coax Test, length step", (L.cx_step = 0, l_go(LV_COAX, 0)),                    "MENU", L.view == LV_MENU && L.sel == LM_COAX);
-    WAYOUT("Coax Test, open step",   (L.cx_step = 1, l_go(LV_COAX, 0)),                    "BACK", L.view == LV_COAX && L.cx_step == 0);
-    WAYOUT("Coax Test, result",      (L.cx_step = 3, l_go(LV_COAX, 0)),                    "MENU", L.view == LV_MENU && L.sel == LM_COAX);
-    WAYOUT("Calibrate",              l_go(LV_CAL_SETUP, 0),                                "MENU", L.view == LV_MENU && L.sel == LM_CAL);
-    WAYOUT("Calibration step",       (L.cal_warn = 0, L.cal_step = 0, l_go(LV_CAL_STEP, 0)), "BACK", L.view == LV_CAL_SETUP);
-    WAYOUT("Calibrated",             l_go(LV_CAL_DONE, 0),                                 "MENU", L.view == LV_MENU);
-    WAYOUT("Settings",               l_go(LV_SETTINGS, 0),                                 "MENU", L.view == LV_MENU && L.sel == LM_SET);
-    WAYOUT("About",                  l_go(LV_ABOUT, 0),                                    "BACK", L.view == LV_SETTINGS && L.sel == SX(LM_ABOUT));
-    WAYOUT("Target number pad",      (l_go(LV_CHECK, 0), l_kp_open(1)),                    "BACK", L.view == LV_CHECK);
-    WAYOUT("Tune number pad",        (l_tune_open(), l_kp_open(0)),                        "BACK", L.view == LV_TUNE);
+    WAYOUT("天线检测",          l_go(LV_CHECK, 0),                                    "菜单", L.view == LV_MENU && L.sel == LM_CHECK);
+    WAYOUT("Band list",              l_go(LV_BANDS, 0),                                    "菜单", L.view == LV_MENU);
+    WAYOUT("调谐模式",              l_tune_open(),                                        "菜单", L.view == LV_MENU && L.sel == LM_TUNE);
+    WAYOUT("驻波比曲线",              l_go(LV_CHART, 0),                                    "菜单", L.view == LV_MENU && L.sel == LM_CHART);
+    WAYOUT("HF Overview",            l_hf_open(),                                          "菜单", L.view == LV_MENU && L.sel == LM_HF);
+    l_hf_open(); L.dirty = true; l_render(); expect("HF Overview: the key that opens the band in Antenna Check reads CHECK", sim_keys[3] && !strcmp(sim_keys[3], "检测"));
+    WAYOUT("电缆检测",            l_go(LV_CABLE, 0),                                    "菜单", L.view == LV_MENU && L.sel == LM_CABLE);
+    WAYOUT("Coax Test, length step", (L.cx_step = 0, l_go(LV_COAX, 0)),                    "菜单", L.view == LV_MENU && L.sel == LM_COAX);
+    WAYOUT("Coax Test, open step",   (L.cx_step = 1, l_go(LV_COAX, 0)),                    "返回", L.view == LV_COAX && L.cx_step == 0);
+    WAYOUT("Coax Test, result",      (L.cx_step = 3, l_go(LV_COAX, 0)),                    "菜单", L.view == LV_MENU && L.sel == LM_COAX);
+    WAYOUT("校准",              l_go(LV_CAL_SETUP, 0),                                "菜单", L.view == LV_MENU && L.sel == LM_CAL);
+    WAYOUT("Calibration step",       (L.cal_warn = 0, L.cal_step = 0, l_go(LV_CAL_STEP, 0)), "返回", L.view == LV_CAL_SETUP);
+    WAYOUT("校准完成",             l_go(LV_CAL_DONE, 0),                                 "菜单", L.view == LV_MENU);
+    WAYOUT("设置",               l_go(LV_SETTINGS, 0),                                 "菜单", L.view == LV_MENU && L.sel == LM_SET);
+    WAYOUT("关于",                  l_go(LV_ABOUT, 0),                                    "返回", L.view == LV_SETTINGS && L.sel == SX(LM_ABOUT));
+    WAYOUT("Target number pad",      (l_go(LV_CHECK, 0), l_kp_open(1)),                    "返回", L.view == LV_CHECK);
+    WAYOUT("Tune number pad",        (l_tune_open(), l_kp_open(0)),                        "返回", L.view == LV_TUNE);
     l_back();
 #ifdef DT_LITE_SMITH
-    WAYOUT("Smith Chart",            l_go(LV_SMITH, 0),                                    "MENU", L.view == LV_MENU && L.sel == LM_SMITH);
+    WAYOUT("史密斯圆图",            l_go(LV_SMITH, 0),                                    "菜单", L.view == LV_MENU && L.sel == LM_SMITH);
 #endif
 #undef WAYOUT
     L.cx_step = 0; l_go(LV_MENU, 0);
