@@ -2,8 +2,7 @@
 
 The questions that come up most in the YouTube comments and in Issues. The
 manuals go deeper: [H4](doc/DipStick-User-Manual.pdf),
-[2.8" H (Lite)](doc/DipStick-Lite-User-Manual.pdf),
-[NanoVNA-F V2](doc/DipStick-FV2-User-Manual.pdf).
+[2.8" H (Lite)](doc/DipStick-Lite-User-Manual.pdf).
 
 ## Which NanoVNA do I need?
 
@@ -11,10 +10,6 @@ manuals go deeper: [H4](doc/DipStick-User-Manual.pdf),
 |---|---|---|
 | 4" **NanoVNA-H4** | DipStick (`NanoVNA-H4_DT-x.y.bin`) | The main version |
 | 2.8" **NanoVNA-H** | DipStick Lite (`NanoVNA-H_DipStick-Lite-x.y.bin`, or the `-smith` file) | Full release from Lite 0.15; the chip is nearly full |
-| SYSJOINT **NanoVNA-F V2**, Rev.D board | DipStick for the F V2 (`NanoVNA-FV2_DipStick-Vx.y.bin`) | Experimental |
-| SYSJOINT **NanoVNA-F V2**, Rev.C board | Its own file (`NanoVNA-FV2-RevC_DipStick-Vx.y.bin`) | Experimental; tested on one unit |
-| SYSJOINT **NanoVNA-F V3** | `NanoVNA-FV3_DipStick-Vx.y.bin` | Experimental; has run on one unit so far. For owners willing to test: [read this first](NANOVNA_F_V2/README.md#nanovna-f-v3-experimental-build) |
-| **NanoVNA V2_2**, such as the Zeenko **SAA-2N** | [ukbodypilot's port](https://github.com/ukbodypilot/NanoVNA-V2-DipStick) | Unofficial; report its bugs there |
 
 The files are on the [Releases](../../releases) page. The H4 file gives an H a
 blank screen and the other way round, so check the name before you flash.
@@ -45,17 +40,13 @@ jog button in while switching on, and flash again. Make a backup first; the
 install steps show how. Never change the **Option bytes** in
 STM32CubeProgrammer.
 
-On the F V2, DipStick goes in through the unit's own update drive, which stays
-in place, and you go back to the stock firmware the same way.
-
 Like any third-party firmware, you install it at your own risk.
 
 ## How do I go back to the stock firmware?
 
 Flash the backup you made before installing, the same way you flashed
 DipStick. No backup? On the H4 or H, use the file for your model from
-[NanoVNA-D releases](https://github.com/DiSlord/NanoVNA-D/releases). For the
-F V2, see [its README](NANOVNA_F_V2/README.md).
+[NanoVNA-D releases](https://github.com/DiSlord/NanoVNA-D/releases).
 
 ## Will I lose my calibrations when I install or update?
 
@@ -68,7 +59,7 @@ saved there. Calibrations you make in DipStick stay through updates.
 On the H4 you can measure straight away: any range without a calibration of
 your own gets a built-in starter. Starters are rough, so for readings you can
 trust, calibrate each range you use with your own kit (about a minute). On the
-2.8" H and the F V2 there are no starters: calibrate first.
+2.8" H there are no starters: calibrate first.
 
 ## Are calibrations kept on the SD card?
 
@@ -168,37 +159,6 @@ It chooses how a PC program such as NanoVNA-Saver or VNA Air reaches the H:
 **USB** (the default, and what you want with a USB cable) or **Serial** (the
 UART pins on the board, for add-ons). Leave it on USB unless you know you need
 the other. The H4 has no such setting.
-
-## My F V2 is a Rev.C or a Rev.D. How do I tell, and does it matter?
-
-It matters: the two boards have different processors and need different
-files. Before installing, open the **stock** firmware's About screen and read
-the Hardware line: it says `Rev.C` or `Rev.D`. Rev.D takes
-`NanoVNA-FV2_DipStick-Vx.y.bin`; Rev.C takes
-`NanoVNA-FV2-RevC_DipStick-Vx.y.bin`. The Rev.D file on a Rev.C board stops at
-`Running APP...`. If you get that, go back to stock the usual way and use the
-other file.
-
-On a Rev.C, going from stock to DipStick (or back) loses the touch calibration
-and the calibrations, so redo them once. Updating DipStick keeps them. The
-Rev.C build is by olibob and has been tested on one unit.
-
-## My F V2 screen is blank or scrambled after installing
-
-F V2 units are built with several different screens. Switch on holding the
-middle key: the top line of the update screen ends in `LCD:` and six digits.
-DipStick was written and tested on `LCD:004000`. From V0.12 it carries the
-settings for the other screens too. `LCD:008000` has since worked on a Rev.C
-unit and on an F V3; the rest are untested on real units. Go back to the
-stock firmware and tell us the six digits in
-[Issues](../../issues).
-
-## Does the F V2 build change anything that stays after I go back to stock?
-
-DipStick keeps its settings and calibrations in a part of the memory the stock
-firmware does not use, and does not write to the part where the stock firmware
-keeps its own. It installs as `update.bin` through the unit's own updater, and
-going back to stock is the same step with the stock file.
 
 ## Some builds say "experimental". What does that mean?
 

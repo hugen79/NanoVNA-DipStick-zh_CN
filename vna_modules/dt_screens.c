@@ -304,30 +304,6 @@ static void build_list(const dt_model_t *m, int row_h) {
   }
 }
 
-#ifdef DT_FV2
-// The owner's call sign, on one line between the menu and the keys
-static void build_owner(const dt_model_t *m) {
-  int y = DT_STATUS_H + m->n_items * DT_MENU_ROW_H, w = DT_W - 36;
-  if (!m->owner || DT_KEYS_Y - y < dt_font_body.height + 4) return;
-  const dt_font_t *f = &dt_font_body;
-  const char *s = m->owner;
-  if (dt_text_width(f, s) > w) f = &dt_font_small;
-  if (dt_text_width(f, s) > w) {               // still too wide: cut the end
-    char cut[56];
-    int n = strlen(s);
-    if (n > (int)sizeof cut - 3) n = sizeof cut - 3;
-    memcpy(cut, s, n);
-    do { strcpy(cut + n, ".."); } while (dt_text_width(f, cut) > w && --n > 0);
-    s = dt_strdup(cut);
-  }
-  // On the last line above the keys: the menu's note takes the space under the list
-  (void)y;
-  dt_text(DT_W / 2, DT_KEYS_Y - f->height - 6, f, T->muted, DT_CENTER, s);
-}
-#else
-static void build_owner(const dt_model_t *m) { (void)m; }
-#endif
-
 //------------------------------------------------------------------------------
 // Antenna check
 //------------------------------------------------------------------------------
@@ -585,13 +561,6 @@ static const char *const cal_part[3] = {"开路", "短路", "负载"};
 
 #if defined(DT_HOST_PORT_ARROW)
 #include "dt_port_arrow.h"   // the host's own picture of its ports: port_arrow() and DT_PORT1_HINT
-#elif defined(DT_FV2)
-static void port_arrow(void) {
-  // NanoVNA-F V2: say which port, without pointing (the unit can be held more than one way)
-  dt_text(DT_W / 2, 26, &dt_font_big, T->accent_text, DT_CENTER, "PORT 1");
-  dt_text(DT_W / 2, 54, &dt_font_small, T->muted, DT_CENTER, "S11 · 端口 2 未使用");
-}
-#define DT_PORT1_HINT "将开路器接到端口 1，用手拧紧即可。"
 #else
 #define DT_PORT1_HINT "将开路器接到箭头所指的端口 1，用手拧紧即可。"
 static void port_arrow(void) {
@@ -741,15 +710,7 @@ static void build_about(const dt_model_t *m) {
   dt_hline(0, y, DT_W, 1, T->border);
   y += 10;
   y += wrap(18, y, DT_W - 36, &dt_font_body, T->para,
-#if defined(DT_FV3)
-            "Free and open source (GPL). Experimental build of the NanoVNA-F V2 port for the NanoVNA-F V3; DipStick was built on NanoVNA-D by DiSlord, from the original NanoVNA by edy555.", 18) + 8;
-#elif defined(DT_FV2)
-            "Free and open source (GPL). This port is its own firmware for the NanoVNA-F V2; DipStick was built on NanoVNA-D by DiSlord, from the original NanoVNA by edy555.", 18) + 8;
-#elif defined(DT_V2)
-            "Free and open source (GPL). This port runs on the NanoVNA V2 firmware (nanovna-v2); DipStick was built on NanoVNA-D by DiSlord, from the original NanoVNA by edy555.", 18) + 8;
-#else
             "Free and open source (GPL). Built on NanoVNA-D by DiSlord, from the original NanoVNA by edy555.", 18) + 8;
-#endif
   y += wrap(18, y, DT_W - 36, &dt_font_small, T->muted,
             "Text: Atkinson Hyperlegible, Braille Institute (SIL OFL). Presets: ideas from NanoAnalyzer by pcpackrat.", 15) + 10;
   (void)y;                                   // QR codes removed for the CN build
@@ -1285,7 +1246,7 @@ void dt_screen_build(const dt_model_t *m) {
   T = &dt_themes[m->theme < DT_THEME_COUNT ? m->theme : 0];
   dt_gfx_begin(T->bg);
   switch (m->screen) {
-    case DT_SCR_MENU:     status_bar(m); build_list(m, DT_MENU_ROW_H); build_owner(m); soft_keys(m); break;
+    case DT_SCR_MENU:     status_bar(m); build_list(m, DT_MENU_ROW_H); soft_keys(m); break;
     case DT_SCR_LIST:     status_bar(m); build_list(m, DT_LIST_ROW_H); soft_keys(m); break;
     case DT_SCR_CHECK:    status_bar(m); build_check(m); soft_keys(m); break;
     case DT_SCR_CAL_STEP: build_cal_step(m); break;

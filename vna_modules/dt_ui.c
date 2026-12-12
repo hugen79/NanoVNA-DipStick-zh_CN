@@ -77,49 +77,9 @@ static const struct { const char *name; freq_t f; } dt_loss_tbl[] = {
 // level down, under Advanced, so new ones never crowd the first screen.
 enum { M_CHECK, M_MULTI, M_TUNE, M_SWR, M_CABLE, M_SAVED, M_CAL, M_SETTINGS, M_ADV, M_COUNT };
 enum { A_SMITH, A_RX, A_COAXT, A_COUNT };   // the SWR Chart is on the main menu: an SWR curve is a beginner's view too
-#define DT_VERSION "DT-1.16"      // shown on the About screen (H4 and V2 builds)
-#define DT_FV2_VERSION "V0.16"    // the NanoVNA-F V2 port's own version (the same number is in NANOVNA_F_V2/Makefile)
-#if defined(DT_FV2)
-#ifdef DT_FV3                     // NanoVNA-F V3: its own version number (the same number is in NANOVNA_F_V2/Makefile)
-#undef DT_FV2_VERSION
-#define DT_FV2_VERSION "V0.2"
-#define DT_FV2_NAME "NanoVNA-F V3 port "
-#elif defined(DT_FV2_REVC)
-#define DT_FV2_NAME "NanoVNA-F V2 Rev.C "
-#else
-#define DT_FV2_NAME "NanoVNA-F V2 port "
-#endif
-// About line with the screen ID added, filled in by the port at start-up (dt_fv2_set_lcd). The ID
-// is what tells the F V2's different LCD panels apart, so it is the first thing to ask for in a report.
-static char dt_fv2_about[56];
-// callsign.txt from the update drive, for the main menu: read once at start-up (NANOVNA_F_V2/callsign.c).
-// Longer files are ignored, as the stock firmware does.
-#define DT_OWNER_MAX 50
-static char dt_owner[DT_OWNER_MAX + 1];   // "" = none
-static void dt_fv2_set_lcd(const uint8_t id[3]) {
-  static const char base[] = DT_FV2_VERSION " \x80 LCD ", hex[] = "0123456789ABCDEF";
-  char *q = dt_fv2_about;
-  for (const char *b = DT_FV2_NAME; *b;) *q++ = *b++;
-  for (const char *b = base; *b;) *q++ = *b++;
-  for (int k = 0; k < 3; k++) { *q++ = hex[id[k] >> 4]; *q++ = hex[id[k] & 15]; }
-  *q = 0;
-}
-#endif
+#define DT_VERSION "DT-1.16"      // shown on the About screen (H4 and H builds)
 // Settings entries
-#if defined(DT_FV2)
-// NanoVNA-F V2: no SD card, no H4 generator chip, firmware goes in through its own
-// U-disk bootloader, and the screen has one way up. Entries past S_COUNT are never
-// listed (their code stays as is); they reuse S_COUNT's number on, so every index
-// stays inside M.items[].
-enum { S_THEME, S_JOG, S_TOUCH, S_REF, S_ITU, S_ABOUT, S_COUNT, S_BRIGHT = S_COUNT, S_SCREEN, S_GEN, S_BACKUP, S_RESTORE, S_DFU };
-#elif defined(DT_V2)
-// V2_2: no dimmable backlight, no SD card, no H4 generator chip: those entries
-// sit past S_COUNT, so they are never listed (their code stays as is). They
-// start at S_COUNT's own number so the last one stays inside M.items[].
-enum { S_THEME, S_SCREEN, S_JOG, S_TOUCH, S_REF, S_ITU, S_DFU, S_ABOUT, S_COUNT, S_BRIGHT = S_COUNT, S_GEN, S_BACKUP, S_RESTORE };
-#else
 enum { S_THEME, S_BRIGHT, S_SCREEN, S_JOG, S_TOUCH, S_REF, S_ITU, S_GEN, S_BACKUP, S_RESTORE, S_DFU, S_ABOUT, S_COUNT };
-#endif
 
 // ITU region code: FLAGS 0x04 = bit 0, BAND 0x80 = bit 1.
 //   0 = Region 2 (virgin), 1 = Region 2 (0x04 alone is the old Classic Mode flag,
@@ -140,15 +100,8 @@ static const dt_calrange_t dt_cal_ranges[] = {
   {"HF ALL",    "1.5\x83" "31 MHz",    1500000,   31000000, 0},
   {"VHF/UHF",   "45\x83" "475 MHz",   45000000,  475000000, 1},
   {"LoRa/33cm", "800\x83" "1000 MHz", 800000000, 1000000000, 2},
-#ifdef DT_V2
-  {"1-3 GHz",   "1\x83" "3 GHz",       1000000000U, 3000000000U, 3},   // 23cm, ADS-B, 2.4 GHz
-};
-#define DT_CAL_PRESETS 4
-#define DT_CAL_BAND_SLOT (SAVEAREA_MAX - 1)   // "This band only" (5 slots on the SAA-2N)
-#else
 };
 #define DT_CAL_PRESETS 3
-#endif
 
 static const struct { const char *name, *span; uint8_t first, count; } dt_groups[] = {
   {"HF",             "160m\x83" "10m",   DT_BAND_HF_FIRST,   DT_BAND_VU_FIRST - DT_BAND_HF_FIRST},
@@ -431,17 +384,8 @@ static const char *dt_help_text(uint8_t view) {
   case V_ADV:      return "#ADVANCED\nThe screens here go further than SWR: the Smith chart and R + jX across the band, each with a marker, and Coax Test for a cable's impedance.\n"
                           "Nothing here is needed to check an antenna. Antenna Check does that. Hold the push, or press MENU, to return to the main menu.";
   case V_MENU:     return
-#ifdef DT_FV2
-                          "#GETTING AROUND\nThe left and right keys move (hold one to keep going), the middle key opens. Hold the middle key to go back. Where a screen says jog, it means those keys.\n"
-                          "You can also tap rows and the keys along the bottom. Tap a title with a ? for its help page.\n"
-#else
                           "#GETTING AROUND\nRoll the jog to move (hold it to keep going), push it to open. Hold the push to go back. You can also tap rows and the keys along the bottom. Tap a title with a ? for its help page.\n"
-#endif
-#ifdef DT_V2
-                          "#FIRST TIME\nCalibrate once per range with the OPEN, SHORT and LOAD from the box. Until then no reading can be trusted.";
-#else
                           "#FIRST TIME\nCalibrate once per range with the OPEN, SHORT and LOAD from the box. Until then the built-in STARTER calibrations give rough readings.";
-#endif
   // (a paragraph must stay under 200 characters, and a page must fit above the keys: the simulator checks both)
   case V_CHECK:    return "#ANTENNA CHECK\nThe big number is the SWR at your TARGET, rated GOOD / OK / HIGH and with up to five squares. BEST SWR is the lowest point of the sweep and where it is.\n"
                           "#TARGET AND MODE\nMODE is what you'll use the band for (CW, DIGITAL, SSB, AM, FM). TARGET moves to the middle of that part of the band plan for your ITU region (Settings).\n"
@@ -464,10 +408,7 @@ static const char *dt_help_text(uint8_t view) {
   case V_SETTINGS: return "#SETTINGS\nReference 75 " OHM " is for TV coax and 75 " OHM " antennas: SWR and the Smith chart are worked out against 75 " OHM ". Calibrate with your normal 50 " OHM " LOAD as usual.\n"
                           "#ITU REGION\nPicks the IARU band plan for Antenna Check MODE targets and for band edges that differ by region (40m, 80m, 160m, 2m, 70cm). Region 2 is the Americas default.\n"
                           "#TOUCH CALIBRATION\nUse the stylus or a fingernail, not a fingertip, or taps land a little off.\n"
-#ifndef DT_V2
-                          "#SD CARD\nBack up to SD copies every calibration to the card's DIPSTICK folder."
-#endif
-                          ;
+                          "#SD CARD\nBack up to SD copies every calibration to the card's DIPSTICK folder.";
   }
   return NULL;
 }
@@ -507,9 +448,6 @@ static void dt_build_model(void) {
     M.items[M_CAL].value_good = any_cal && dt_cal_state() == 1;
     M.items[M_CAL].value_warn = !M.items[M_CAL].value_good;
     M.n_items = M_COUNT;
-#ifdef DT_FV2
-    if (dt_owner[0]) M.owner = dt_owner;
-#endif
     M.note = !any_cal ? (dt_any_cal_slot() >= 0
                           ? "Starter calibrations let you measure now, roughly. Calibrate with your kit for real accuracy: about a minute per range."
                           : "No calibration saved yet. Start with Calibrate: it takes about a minute and you only do it once.")
@@ -618,9 +556,6 @@ static void dt_build_model(void) {
     M.screen = DT_SCR_LIST; M.title = "CALIBRATE"; M.cal = dt_cal_ok();
     for (int i = 0; i < DT_CAL_PRESETS; i++) M.items[i].value = dt_cal_ranges[i].span;
     M.items[0].label = "HF all bands"; M.items[1].label = "VHF / UHF"; M.items[2].label = "LoRa / 33cm";
-#ifdef DT_V2
-    M.items[3].label = "1 to 3 GHz";
-#endif
     M.n_items = DT_CAL_PRESETS;
     if (dt_band >= 0) { M.items[DT_CAL_PRESETS].label = "This band only"; M.items[DT_CAL_PRESETS].value = dt_bands[dt_band].name; M.n_items = DT_CAL_PRESETS + 1; }
     M.note = "You need the OPEN, SHORT and LOAD from the kit. Takes about a minute, and every band in the range is then ready to measure.";
@@ -663,19 +598,9 @@ static void dt_build_model(void) {
     M.screen = DT_SCR_LIST; M.title = "SETTINGS";
     M.items[S_THEME].label = "Theme";               M.items[S_THEME].value = dt_themes[M.theme].name;
     M.items[S_BRIGHT].label = "Brightness";         M.items[S_BRIGHT].value = bright;
-#ifdef DT_V2
-    // The SAA-2N's panel sits the other way round from the H4's: its upright
-    // view is the alternative rotation, which the V2 host sets as its default
-    M.items[S_SCREEN].label = "Screen";             M.items[S_SCREEN].value = (DT_CFG_FLAGS & DT_FLAG_ROT_ALT) ? "Normal" : "Flipped";
-#else
     M.items[S_SCREEN].label = "Screen";             M.items[S_SCREEN].value = (DT_CFG_FLAGS & DT_FLAG_ROT_ALT) ? "Flipped" : "Ports on top";
-#endif
     M.items[S_JOG].label = "Jog direction";         M.items[S_JOG].value = (DT_CFG_FLAGS & DT_FLAG_JOG_REV) ? "Reversed" : "Normal";
-#ifdef DT_FV2
-    M.items[S_TOUCH].label = "Touch calibration";   M.items[S_TOUCH].value = "3 crosses";
-#else
     M.items[S_TOUCH].label = "Touch calibration";   M.items[S_TOUCH].value = "landscape";
-#endif
     M.items[S_BACKUP].label = "Back up to SD";       M.items[S_BACKUP].value = U.sel == S_BACKUP && U.sd_msg ? U.sd_msg : "calibrations";
     M.items[S_RESTORE].label = "Restore from SD";    M.items[S_RESTORE].value = U.sd_armed ? "press again" :
                                                      U.sel == S_RESTORE && U.sd_msg ? U.sd_msg : "replaces slots";
@@ -695,26 +620,14 @@ static void dt_build_model(void) {
            : U.sel == S_REF ? "75 " OHM " for TV coax and 75 " OHM " antennas. Calibrate with the usual 50 " OHM " LOAD."
            : U.sel == S_ITU ? "IARU Region 1 Europe/Africa, 2 Americas, 3 Asia-Pacific. Sets Antenna Check MODE targets and band edges."
            : U.sel == S_TOUCH ? "Use the stylus or a fingernail, not a fingertip. A fingertip gives a rough calibration, and taps then land a little off."
-#if defined(DT_FV2)
-           : "CHANGE steps through each setting. Jog direction swaps what the left and right keys do.";
-#elif defined(DT_V2)
-           : "CHANGE steps through each setting. Screen: change it if the picture is upside down.";
-#else
            : "CHANGE steps through each setting. Screen: pick Flipped if the picture is upside down with the ports on top.";
-#endif
     dt_set_keys("MENU", "UP", "DOWN", "CHANGE");
     break;
   }
   case V_ABOUT:
     M.screen = DT_SCR_ABOUT; M.title = "ABOUT";
     M.stamp = U.about_taps >= 5;                     // easter egg: tap the About screen 5 times
-#if defined(DT_FV2)
-    M.version = dt_fv2_about[0] ? dt_fv2_about : DT_VERSION " \x80 " DT_FV2_NAME DT_FV2_VERSION;
-#elif defined(DT_V2)
-    M.version = DT_VERSION " \x80 V2_2 / SAA-2N port";
-#else
     M.version = DT_VERSION " \x80 NanoVNA-D 1.2.52";
-#endif
     dt_set_keys("BACK", NULL, NULL, NULL);
     break;
   case V_TUNE:
@@ -957,7 +870,6 @@ bool dt_ui_draw(uint16_t redraw) {
 // Built-in starter calibrations: a range with no calibration at all gets one in
 // its preset slot (only if that slot is free). Calibrating the range replaces it.
 //------------------------------------------------------------------------------
-#ifndef DT_V2
 #include "dt_starter.c"
 
 static void dt_install_starters(void) {
@@ -984,7 +896,6 @@ static void dt_install_starters(void) {
   }
   if (any) { int sl = dt_any_cal_slot(); if (sl >= 0) load_properties(sl); }
 }
-#endif // !DT_V2
 
 void dt_ui_enter(void) {
   U.active = true;
@@ -1003,10 +914,8 @@ void dt_ui_start(void) {
   }
   // Nothing calibrated at all: starter calibrations from the card, if there are any
   if (dt_any_cal_slot() < 0) { int n = dt_sd_restore(DT_CAL_FROM_SD); DT_LOG("sd starter %d", n); (void)n; }
-#ifndef DT_V2
   // Ranges still with nothing: the built-in starter calibrations
   dt_install_starters();
-#endif
   dt_ui_enter();
   // Power up on the last band used, if its calibration is still there
   int b = (int)DT_BAND_NUM - 1;
@@ -1103,11 +1012,7 @@ static void dt_cal_advance(void) {
   // All three done: compute and save
   cal_done();
   dt_cal_repair();                           // spikes where the generator changes mode
-#ifdef DT_V2
-  int slot = U.cal_range < DT_CAL_PRESETS ? dt_cal_ranges[U.cal_range].slot : DT_CAL_BAND_SLOT;
-#else
   int slot = U.cal_range < DT_CAL_PRESETS ? dt_cal_ranges[U.cal_range].slot : 3 + (dt_band & 3);
-#endif
   current_props._reserved = 0;               // a new calibration is never "imported"
   U.cal_save_bad = caldata_save(slot) != 0 || !caldata_verify(slot);
   if (U.cal_save_bad) DT_LOG("cal save %d did not verify", slot);
@@ -1660,11 +1565,7 @@ static void dt_kp_enter(uint32_t unit) {
   }
   if (!U.kp[0]) { dt_go(V_TUNE, 0); return; }      // nothing typed: back unchanged
   if (f < DT_KP_MIN || f > FREQUENCY_MAX) {
-#ifdef DT_V2
-    U.kp_err = f && f < DT_KP_MIN ? "Too low: 10 kHz or more" : "Too high for this unit";
-#else
     U.kp_err = f && f < DT_KP_MIN ? "Too low: 10 kHz or more" : "Too high for the H4";
-#endif
     U.dirty = true;
     return;
   }

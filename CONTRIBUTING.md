@@ -26,8 +26,7 @@ report.
 
 1. Fork the repository and make a branch.
 2. Build (needs `arm-none-eabi-gcc`, tested with 13.2): `make TARGET=F303` for
-   the H4, `make TARGET=F072` for DipStick Lite on the 2.8" H, or
-   `make -C NANOVNA_F_V2` for the F V2 (add `REVC=1` for Rev.C boards).
+   the H4, `make TARGET=F072` for DipStick Lite on the 2.8" H.
 3. Test on a PC with the simulator. It runs the real DipStick code against a
    simulated antenna, calibration parts, jog, touch and screen:
    ```
@@ -60,14 +59,10 @@ mixed one has to wait until every part of it can be checked.
   usually has to free the space it uses.
 - **Keep the screens simple.** DipStick answers "is my antenna (or cable)
   good, and what do I change?" Features that help with that fit best.
-- **One feature, every model that can hold it.** The H4, the F V2 and the
-  F V3 share their screens (`vna_modules/dt_ui.c` and `dt_screens.c`), so a
-  feature written for the H4 should also work on the F V2: build both and run
-  both simulators. DipStick Lite has its own screens and very little room, so
-  a feature goes there only if it fits. Fixes go to every model they apply
-  to. If something cannot go to a model, say why in the pull request. One
-  example: the call sign line is F V2 only, because the H4's RAM is nearly
-  full.
+- **One feature, both models that can hold it.** The H4 and DipStick Lite
+  (2.8" H) are the two supported models. Lite has its own screens and very
+  little room, so a feature goes there only if it fits. Fixes go to both where
+  they apply; if something cannot go to one, say why in the pull request.
 - **Don't break saved data.** Calibrations, settings and saved results must
   survive an update. If you need a setting, look at how existing ones are
   stored in `config._reserved` before adding one.

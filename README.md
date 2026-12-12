@@ -96,45 +96,11 @@ velocity factor. Handy for odd or home-made transmission lines.
   and small tweaks. New features go to the H4 version first and come to Lite
   only if they fit. The H4 still has room to grow.
 
-## Other hardware: NanoVNA-F V2 (experimental)
+## Supported hardware
 
-Have a SYSJOINT **NanoVNA-F V2** (4.3" screen, up to 3 GHz)? A port is under way
-in [`NANOVNA_F_V2/`](NANOVNA_F_V2/): DipStick as its own firmware for that board,
-installed through the unit's own update drive. The current experimental build,
-**V0.15**, is a pre-release on the Releases page. There are two files: Rev.D
-boards take `NanoVNA-FV2_DipStick-V0.15.bin`, Rev.C boards take
-`NanoVNA-FV2-RevC_DipStick-V0.15.bin` (the stock firmware's About screen shows
-which you have on its Hardware line). Rename the file to `update.bin` and copy it to the
-update drive. F V2 units are built with several different LCD panels: check the
-screen ID note in its README before you install. Its README has the full install steps, how to go back to the stock
-firmware, and what is known about the hardware.
-
-**User manual:** [DipStick for NanoVNA-F V2 User Manual (PDF)](doc/DipStick-FV2-User-Manual.pdf).
-
-**NanoVNA-F V3:** there is an experimental build for it,
-`NanoVNA-FV3_DipStick-V0.2.bin`, as a pre-release. Nobody on the project has a
-V3: it was written from what the V3's stock firmware sends to its chips and
-checked against that firmware in an emulator. The first build, V0.1, has run on
-one real V3 (a Rev.B board with MAX-type synthesizers, screen ID 008000, tested
-by anribeson): the screen and touch work, it calibrates, it read known antennas
-and a 50 ohm load correctly, and going back to the stock firmware worked.
-Boards with LMX-type synthesizers have not been tried yet. If you own a V3 and
-are willing to test, read [the V3 section of the port's README](NANOVNA_F_V2/README.md#nanovna-f-v3-experimental-build) first.
-
-The F V2 ships with closed firmware. It most likely should have been open source
-from the start: the NanoVNA-F before it ran a FreeRTOS version of edy555's GPL
-NanoVNA firmware, and that source [was published](https://github.com/flyoob/NanoVNA-F).
-Anyway, now it has open firmware: this port, along with everything we learned
-about the board.
-
-## Other hardware: NanoVNA V2_2 (unofficial port)
-
-Have a **NanoVNA V2_2** (for example the Zeenko SAA-2N, 4" screen, up to 3 GHz)?
-**ukbodypilot** has ported DipStick to it, running on the open NanoVNA V2
-firmware: [ukbodypilot/NanoVNA-V2-DipStick](https://github.com/ukbodypilot/NanoVNA-V2-DipStick).
-It uses the same DipStick screens through the `DT_V2` build option in this repo,
-so it follows DipStick's releases. It's an unofficial port: download it, and
-report its bugs, there, not here.
+This Chinese fork supports the **NanoVNA-H4** (STM32F303) and the 2.8"
+**NanoVNA-H** (STM32F072, DipStick Lite) only. Ports for other VNA models were
+removed from this fork.
 
 ## Features
 
@@ -444,8 +410,6 @@ Thank you to everyone who has tested, reported and built DipStick.
 - **whelgeson**: the coax list and custom velocity factor in Cable Check
   (PR #8), the dfu-util fix for "Operation exceeds memory limits" (issue #7), and
   Antenna Check MODE targets with ITU region band plans (PR #12).
-- **ukbodypilot**: the NanoVNA V2_2 port, the `DT_V2` build option (PR #14) and
-  a port's own port picture (PR #21).
 - **ruchirguitar**: on Lite, HF Overview (PR #43), hold the jog to keep moving
   (PR #41), the Power on setting (PR #42) and the hidden-row tap fix (PR #39);
   and USB screenshots that came out scrambled in portrait (PR #40).
@@ -453,8 +417,6 @@ Thank you to everyone who has tested, reported and built DipStick.
   simulators under sanitizers (PR #38); Lite's test and size tools (PR #58),
   smaller build (PR #59) and faster text drawing (PR #61); `touchcal` and
   `touchtest` over USB (PR #60); and the `capture` hang reports (issue #80).
-- **olibob**: the NanoVNA-F V2 build for Rev.C units (PR #47) and the call sign
-  on its main menu (PR #55), both run on a Rev.C unit.
 - **tanganyika**: the UK 60m allocation for ITU Region 1 (PR #78), the main
   menu's missing Coax Test note (PR #75), and one dfu-util section for every
   system, with Linux steps (PR #81).
@@ -476,12 +438,6 @@ Thank you to everyone who has tested, reported and built DipStick.
 - **Damien0505**: found and traced the OPEN-step warning on units with a small
   raw signal (issue #45).
 - **cbyrdmo**: ran DT-1.14 and DT-1.15 on a real H4 (issue #73).
-- **anribeson**: asked for the NanoVNA-F V3 port and was the first to run it on
-  a real V3 (issues #50, #53). **DirtyOptics**: the first V0.2 report, on a
-  Rev.D unit (issue #53).
-- **sorensandvold-spec**, **SergiuEpure** and **M0MBN**: NanoVNA-F V2 screen and
-  update reports, and tests on units with other screens and Rev.C boards
-  (issues #30, #33, #49).
 - **pelakuti**, **timborn** and **Steven80808**: working reports from other
   units (issues #85, #82, #46).
 - **K7BUX**: NanoVNA-Saver failing on the H4 (issue #29).

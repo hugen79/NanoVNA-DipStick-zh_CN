@@ -1,5 +1,9 @@
 # Dude Tested firmware changelog
 
+> 本中文分支只保留 NanoVNA-H4 与 NanoVNA-H（DipStick Lite）两个机型。
+> 以下历史记录来自上游，提及其它机型的条目仅作沿革参考，相关代码与文档已移除。
+
+
 ## DT-1.16 (4" NanoVNA-H4, experimental)
 - **MENU and BACK are always the first key, at the bottom left** (issue #100,
   asked for by mikepesh). The key that leaves a screen sat in five different
