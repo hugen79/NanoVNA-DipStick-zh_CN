@@ -73,9 +73,8 @@ velocity factor. Handy for odd or home-made transmission lines.
 
 - **Install** the same way as on the H4 (below), with `NanoVNA-H_DipStick-Lite-x.y.bin`.
   From the stock firmware, update (DFU) mode is under CONFIG → EXPERT SETTINGS → DFU.
-  The H's chip (STM32F072) is always 128 KB, so the H4's 128 KB caveat doesn't
-  apply. Back up 128 KB instead of 256 KB (STM32CubeProgrammer: size `0x20000`
-  instead of `0x40000`). With dfu-util, the two commands for the H are:
+  Back up the H's 128 KB flash (STM32CubeProgrammer: size `0x20000`). With
+  dfu-util, the two commands for the H are:
   ```
   dfu-util -d 0483:df11 -a 0 -s 0x08000000:131072 -U h-backup.bin
   dfu-util -d 0483:df11 -a 0 -s 0x08000000:leave -D NanoVNA-H_DipStick-Lite-x.y.bin
@@ -193,11 +192,10 @@ third-party firmware, you install it **at your own risk**.
 | | dfu-util | STM32CubeProgrammer |
 |---|---|---|
 | Runs on | Linux, Mac, Windows | Windows, Mac, Linux |
-| Works on | every H4 | only H4s that show **256 KB** (see step 2) |
+| Works on | every H4 | every H4 |
 | How | three commands | point and click |
 
-Not sure? Use dfu-util: it works on every H4, and you don't need to know
-whether yours is a 128 KB or a 256 KB unit.
+Not sure? Use dfu-util: it works on every H4.
 
 **dfu-util**
 
@@ -235,34 +233,15 @@ whether yours is a 128 KB or a 256 KB unit.
 **STM32CubeProgrammer** (free from ST)
 
 1. Choose **USB**, then **Connect**.
-2. Look at **Target information → NVM size**:
-   - **256 KB**: carry on below.
-   - **128 KB**: stop here and use dfu-util instead. CubeProgrammer won't write
-     DipStick on these (*"Operation exceeds memory limits"*), and may not back
-     up your calibrations either. See *128 KB units* below.
-3. **Back up**: on the Device memory tab, address `0x08000000`, size `0x40000`
+2. **Back up**: on the Device memory tab, address `0x08000000`, size `0x40000`
    (256 KB), **Read**, then **Save as** `h4-backup.bin`.
-4. **Erasing & Programming**: the `.bin`, start address `0x08000000`,
+3. **Erasing & Programming**: the `.bin`, start address `0x08000000`,
    **Start Programming**. Leave "Full chip erase" unticked (it wipes your
    calibrations), and never change the **Option bytes** (that can lock the chip).
 
 **After flashing**: switch it off and on. Check Settings → Generator chip
 matches your H4's oscillator chip; updates can reset it. Most new units are
 MS5351; hardware version **4.4_ZK** (on the back label) is **SWC5351**.
-
-### 128 KB units
-
-The H4's chip comes in a 128 KB and a 256 KB version made from the same silicon;
-ST only guarantees the first 128 KB on the cheaper one. Every H4 build, stock
-NanoVNA-D included, uses the full 256 KB (settings and calibrations live at the
-top of it), so these units already rely on that memory, and they normally work.
-STM32CubeProgrammer shows which one you have, and it is the only tool that
-cares: dfu-util flashes both the same way, so with dfu-util you don't need to know.
-DipStick has been tested on 256 KB units; on a unit that reports 128 KB it is
-**at your own risk**. One 128 KB unit has been reported to lose its
-calibrations when switched off (issue #34): DipStick checks every save, and
-tells you on the Calibrated screen when the flash did not keep it. If yours
-does this, please add your hardware version to that issue.
 
 ### If it won't start
 

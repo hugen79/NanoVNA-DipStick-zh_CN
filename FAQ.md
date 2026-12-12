@@ -67,13 +67,6 @@ No. They are kept in the unit's own memory. On an H4 with an SD slot (hardware
 4.3 and later), **Settings → Back up to SD** puts a spare copy on the card, and
 **Restore from SD** brings it back.
 
-## My H4 says 128 KB in STM32CubeProgrammer. Can I use it?
-
-Use `dfu-util` instead of STM32CubeProgrammer, which refuses to write the
-file. These units normally work, but one has been reported to lose its
-calibrations at power-off ([issue #34](../../issues/34)). See *128 KB units*
-in the [README](README.md#128-kb-units).
-
 ## What is the Generator chip setting, and which one do I pick?
 
 It tells DipStick which oscillator chip your unit has, so it knows how to make
