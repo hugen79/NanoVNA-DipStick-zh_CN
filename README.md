@@ -1,6 +1,6 @@
 > **简体中文版 / Simplified Chinese fork:** this branch adds a Chinese UI and a
 > pixel CJK font for both the NanoVNA-H4 and the 2.8" NanoVNA-H (DipStick Lite).
-> 中文说明见 [README-zh_CN.md](README-zh_CN.md)，固件见
+> 中文说明见 [README-zh_CN.md](README-zh_CN.md)，中文手册见 [H4](doc/DipStick-User-Manual-zh_CN.pdf) / [H](doc/DipStick-Lite-User-Manual-zh_CN.pdf)，固件见
 > [Releases](https://github.com/hugen79/NanoVNA-DipStick-zh_CN/releases)。
 > The upstream project is [HamRadioDude/NanoVNA-DipStick](https://github.com/HamRadioDude/NanoVNA-DipStick).
 

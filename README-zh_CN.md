@@ -2,6 +2,13 @@
 
 本工作副本基于 [HamRadioDude/NanoVNA-DipStick](https://github.com/HamRadioDude/NanoVNA-DipStick) 的 `main` 分支，为 NanoVNA-H4（STM32F303）添加简体中文界面和中文字形支持。上游公开分支列表目前没有名为 `nanoVNA-H4` 的分支；H4 固件在项目中对应 `TARGET=F303`。
 
+## 说明书
+
+- [NanoVNA-H4 中文使用说明书](doc/DipStick-User-Manual-zh_CN.pdf)
+- [NanoVNA-H（DipStick Lite）中文使用说明书](doc/DipStick-Lite-User-Manual-zh_CN.pdf)
+
+两份手册的截图均由固件自身的屏幕代码通过模拟器生成；关于页的二维码区块已移除。
+
 ## 构建中文固件
 
 需要 `arm-none-eabi-gcc`、GNU Make 和 Python Pillow。生成中文字库并编译：
