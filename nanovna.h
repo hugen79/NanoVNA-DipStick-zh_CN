@@ -1582,6 +1582,9 @@ get_sweep_frequency(uint16_t type)
   return 0;
 }
 
+// True when the loaded calibration covers the whole [lo, hi] sweep, so every
+// point can be interpolated. A calibration for another range does not count.
+bool dt_cal_covers(freq_t lo, freq_t hi);
 int caldata_save(uint32_t id);
 bool caldata_verify(uint32_t id);
 int caldata_recall(uint32_t id);

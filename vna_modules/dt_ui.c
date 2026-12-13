@@ -178,8 +178,19 @@ static int8_t dt_battery_pct(void) {
 }
 
 static bool dt_cal_ok(void) { return (cal_status & CALSTAT_APPLY) != 0; }
-// For the status bar: 1 calibrated, 2 a built-in starter (approximate), 0 none
-static int dt_cal_state(void) { return !dt_cal_ok() ? 0 : current_props._reserved == DT_CAL_STARTER ? 2 : 1; }
+// Applied and covering the current sweep: every point can be interpolated
+static bool dt_cal_usable(void) { return dt_cal_covers(frequency0, frequency1); }
+// For the status bar: 1 calibrated, 2 a built-in starter (approximate), 0 none.
+// On measurement screens (or once a band is selected) the calibration must also
+// cover the current sweep; otherwise interpolation is impossible and the bar
+// shows NO CAL.
+static int dt_cal_state(void) {
+  if (!dt_cal_ok()) return 0;
+  bool measuring = U.view == V_CHECK || U.view == V_TUNE || U.view == V_CHART ||
+                   U.view == V_CABLE || U.view == V_COAXT || U.view == V_MULTI;
+  if ((measuring || dt_band >= 0) && !dt_cal_usable()) return 0;
+  return current_props._reserved == DT_CAL_STARTER ? 2 : 1;
+}
 // Any calibration made on this unit (not a built-in starter)?
 static bool dt_own_cal(void) {
   for (int id = 0; id < SAVEAREA_MAX; id++) {
@@ -471,7 +482,7 @@ static void dt_build_model(void) {
     M.screen = DT_SCR_CHECK; M.title = "ANTENNA CHECK";
     M.band = dt_band >= 0 ? dt_bands[dt_band].name : NULL;
     M.cal = dt_cal_state();
-    M.uncal = !dt_cal_ok();
+    M.uncal = !dt_cal_usable();
     const dt_saved_t *ref = U.cmp_seq ? dt_saved_find(U.cmp_seq) : NULL;
     if (!ref || ref->band != dt_band) { ref = NULL; U.cmp_seq = 0; }
     dt_set_keys("MENU", DT_KEY_DOWN, ref ? "CLEAR" : "BAND", DT_KEY_UP);
@@ -632,8 +643,8 @@ static void dt_build_model(void) {
     break;
   case V_TUNE:
     M.screen = DT_SCR_TUNE; M.title = "TUNE";
-    M.cal = U.tune_cal >= 0;
-    M.uncal = U.tune_cal < 0;
+    M.cal = U.tune_cal >= 0 && dt_cal_usable();
+    M.uncal = !M.cal;
     for (int b = 0; b < DT_BAND_COUNT; b++)
       if (U.tune_f >= dt_band_lo(b) && U.tune_f <= dt_band_hi(b)) { M.band = dt_bands[b].name; break; }
     M.tune_f = U.tune_f; M.tune_step = dt_tune_steps[U.tune_step];

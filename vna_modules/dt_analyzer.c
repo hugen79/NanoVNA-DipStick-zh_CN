@@ -696,6 +696,15 @@ int dt_cal_repair(void) {
   return fixed;
 }
 
+// A calibration is usable for a sweep only if it was applied, has enough
+// points, and its frequency range covers the whole sweep. Anything narrower
+// would leave points outside the calibration that cannot be interpolated.
+bool dt_cal_covers(freq_t lo, freq_t hi) {
+  if (!(cal_status & CALSTAT_APPLY)) return false;
+  if (cal_sweep_points < 2 || cal_frequency1 <= cal_frequency0) return false;
+  return cal_frequency0 <= lo && cal_frequency1 >= hi;
+}
+
 // Returns saved slot that was loaded, or -1 if none matched
 int dt_select_band(int b) {
   if (b < 0 || b >= DT_BAND_COUNT) return -1;

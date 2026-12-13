@@ -362,11 +362,24 @@ static void l_battery(void) {
   l_textf(L_W - 4, 4, 2, 1, p <= 10 ? C_TEXT : C_BG, p <= 10 ? C_BAD : C_ACCENT, l_bat_w, b);
 }
 
+// Applied and covering the current sweep: every point can be interpolated
+static bool l_cal_usable(void) { return dt_cal_covers(frequency0, frequency1); }
+
 static void l_title(const char *t, const char *right) {
   if (!l_live) {
     l_fill(0, 0, L_W, L_BAR_H, C_ACCENT);
     l_text(4, 4, 0, 1, C_BG, C_ACCENT, "DT");
     l_text(24, 4, 0, 1, C_BG, C_ACCENT, t);
+    // Red warning in the top bar when the sweep is not covered by a usable
+    // calibration. Calibration screens set cal_status=0 while measuring, so
+    // they are exempt.
+    bool measuring = L.view == LV_CHECK || L.view == LV_TUNE || L.view == LV_CHART ||
+                     L.view == LV_CABLE || L.view == LV_COAX || L.view == LV_HF || L.view == LV_SMITH;
+    if (measuring && !l_cal_usable()) {
+      int tx = 24 + l_width_f(&dt_font_smallb, t) + 10;
+      int ww = l_width_f(&dt_font_smallb, "未校准");
+      if (tx + ww < L_W - 70) l_text(tx, 4, 0, 1, C_BAD, C_ACCENT, "未校准");
+    }
   }
   l_battery();
   if (!l_live && right) l_text(L_W - 4 - (l_bat_w ? l_bat_w + 6 : 0), 4, 2, 1, C_BG, C_ACCENT, right);
@@ -399,7 +412,7 @@ static void l_busy(void) {
   l_text(L_W / 2, L_KEYS_Y + 12, 1, 1, C_ACCENT, C_BG, "测量中…");
 }
 
-static bool l_cal_ok(void) { return (cal_status & CALSTAT_APPLY) != 0; }
+static bool l_cal_ok(void) { return l_cal_usable(); }
 
 static int l_stars(float swr) {
   return swr < 1.205f ? 5 : swr < 1.505f ? 4 : swr < 2.005f ? 3 : swr < 2.505f ? 2 : 1;

@@ -21,7 +21,7 @@
 21_keypad 5b6393b0b42b718b
 22_keypad_error 839afb5cb94b3444
 23_about_stamp c2b544a6f5f6f5c5
-24_check_open a5efd506f50a178d
+24_check_open 33c05d3dc8cd1e8e
 25_multi_hf 52b620e4b1af5b9e
 26_multi_vhf a7b67e18af537908
 27_nocal_to_setup 00b4fa6a7180c3c3

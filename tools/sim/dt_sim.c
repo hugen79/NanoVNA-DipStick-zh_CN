@@ -685,6 +685,18 @@ int main(int argc, char **argv) {
   expect("leaving restores the 20m sweep", sweep_points == SWEEP_POINTS_MAX && frequency0 == 13825000 && frequency1 == 14525000);
   dt_go(V_CHECK, 0); loop_once();
 
+  printf("4a. Calibration coverage of the current sweep\n");
+  {
+    freq_t c0 = cal_frequency0, c1 = cal_frequency1;
+    expect("coverage: the calibration's own range is usable", dt_cal_covers(c0, c1));
+    expect("coverage: a sweep past the high end is not", !dt_cal_covers(c0, c1 + 1000000));
+    expect("coverage: a sweep below the low end is not", !dt_cal_covers(c0 - 1000000, c1));
+    set_sweep_frequency(ST_STOP, c1 + 1000000);
+    dt_build_model(); expect("status bar shows NO CAL when the sweep exceeds the calibration", M.cal == 0);
+    set_sweep_frequency(ST_STOP, c1);
+    dt_build_model(); expect("status bar is calibrated again inside the range", M.cal != 0);
+  }
+
   printf("5. A perfect match no longer flashes the easter egg\n");
   res[0] = (typeof(res[0])){14.12e6, 50, 12}; loop_once(); loop_once();
   dt_build_model(); expect("no DUDE APPROVED on Antenna Check", !M.stamp);

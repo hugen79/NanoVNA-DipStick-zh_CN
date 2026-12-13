@@ -465,6 +465,15 @@ int main(int argc, char **argv) {
   attached = PART_OPEN; keyl("测量"); expect("an OPEN at the SHORT step is caught", L.cal_warn == 1 && L.cal_step == 1);
   attached = PART_SHORT; keyl("测量"); attached = PART_LOAD; keyl("测量");
   expect("calibrated and saved", L.view == LV_CAL_DONE && !L.cal_bad && slot_used[0]); screen("cal_done");
+  {
+    freq_t c0 = cal_frequency0, c1 = cal_frequency1;
+    expect("coverage: the calibration's own range is usable", dt_cal_covers(c0, c1));
+    expect("coverage: a wider sweep is not usable", !dt_cal_covers(c0, c1 + 1000000));
+    set_sweep_frequency(ST_STOP, c1 + 1000000);
+    expect("coverage: the loaded calibration stops being usable", !l_cal_usable());
+    set_sweep_frequency(ST_STOP, c1);
+    expect("coverage: usable again inside the range", l_cal_usable());
+  }
   printf("1b. A unit with a small raw signal (issue #45): the right parts give no warning\n");
   {
     bool keep = slot_used[0];
