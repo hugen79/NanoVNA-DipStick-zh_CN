@@ -20,7 +20,7 @@ make clean && make TARGET=F303  # H4 -> build/H4.bin
 make clean && make TARGET=F072  # H  -> build/H.bin
 ```
 
-H4 保持上游的 7 个校准槽和 Flash 布局；H 版为容纳字库使用 4 个校准槽（三个频段预设 + “仅此频段”），Flash 数据区相应调整，其他设置不变。
+H4 保持上游的 7 个校准槽和 Flash 布局；H 版为容纳字库使用 4 个校准槽（HF、VHF/UHF、LoRa/33cm、ADS-B 四个预设），Flash 数据区相应调整，其他设置不变。
 
 模拟器（需要加入新的字库源码）：
 

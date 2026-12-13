@@ -20,10 +20,19 @@ forgotten, and others can see what's already reported or planned.
 From DT-1.0 every screen is DipStick's own; for the full stock NanoVNA-D
 screens, flash stock NanoVNA-D.
 
-**Current version: DT-1.13** (tested on a real H4, hardware 4.3_MS). Newer
-test builds are on the Releases page as pre-releases; each one's notes say
-how far it has been tested. What's new in each version is in
+**Current version: [DT-1.16](../../releases/tag/DT-1.16)** (tested on a real H4, hardware 4.3_MS). Test
+builds are on the Releases page as pre-releases; each one's notes say
+how far it has been tested, and [RELEASING.md](RELEASING.md) says how to
+report that one works. What's new in each version is in
 [CHANGELOG-DT.md](CHANGELOG-DT.md).
+
+**Project status:** new features are paused for a week or two while calibration
+storage and memory are reworked. Bug fixes and test reports are welcome.
+Details: [issue #147](../../issues/147).
+
+**Known issue on the H4:** installing DT-1.16 over the stock firmware erases the
+factory calibration ([issue #127](../../issues/127)). Make the backup in the
+install steps first. A fix is being tested for DT-1.17.
 
 **User manual:** [DipStick User Manual (PDF)](doc/DipStick-User-Manual.pdf),
 with annotated pictures of every screen.
@@ -60,7 +69,7 @@ The chip has no room for both. SD card support on Lite means the `sd_list`, `sd_
 
 <img src="doc/dt-lite/smith-chart.png" width="240" alt="Smith Chart on DipStick Lite">
 
-**User manual:** [DipStick Lite User Manual (PDF)](doc/DipStick-Lite-User-Manual.pdf). Its pictures still show Lite 0.12's menu and key positions. Installing and going back have not changed. An update for 0.15 is on the way.
+**User manual:** [DipStick Lite User Manual (PDF)](doc/DipStick-Lite-User-Manual.pdf).
 
 | Menu | Antenna Check | Tune Mode | SWR Chart | Cable Check | Coax Test | Calibrate |
 |---|---|---|---|---|---|---|
@@ -71,10 +80,15 @@ end open, then shorted, and it works out the cable's impedance (Z0), with no
 length or VF needed. Enter the real length first and it also works out the
 velocity factor. Handy for odd or home-made transmission lines.
 
-- **Install** the same way as on the H4 (below), with `NanoVNA-H_DipStick-Lite-x.y.bin`.
+- **Install:** new to this? Follow the [step-by-step guide](INSTALL-Lite.md). In short, the same way as on the H4 (below), with `NanoVNA-H_DipStick-Lite-x.y.bin`.
   From the stock firmware, update (DFU) mode is under CONFIG → EXPERT SETTINGS → DFU.
-  Back up the H's 128 KB flash (STM32CubeProgrammer: size `0x20000`). With
-  dfu-util, the two commands for the H are:
+  **Use dfu-util on the H.** Many H units show *NVM size 64 KB* in
+  STM32CubeProgrammer even though they have the full 128 KB, and
+  STM32CubeProgrammer won't write a file bigger than the size it shows. dfu-util
+  doesn't check, and Lite installs and keeps its calibrations on these units
+  ([issue #89](../../issues/89)). If STM32CubeProgrammer shows 128 KB you can use
+  it instead: back up 128 KB (size `0x20000`). The two dfu-util commands for the H
+  are:
   ```
   dfu-util -d 0483:df11 -a 0 -s 0x08000000:131072 -U h-backup.bin
   dfu-util -d 0483:df11 -a 0 -s 0x08000000:leave -D NanoVNA-H_DipStick-Lite-x.y.bin
@@ -83,7 +97,7 @@ velocity factor. Handy for odd or home-made transmission lines.
 - **Update mode**: Menu → Settings → Firmware (press twice), or hold the jog
   button in while switching on.
 - **Calibrations** already saved on your H aren't erased. DipStick Lite uses
-  calibration slots 0 (HF ALL, 1.5 to 31 MHz), 1 (VHF/UHF) and 2 (LoRa/33cm);
+  calibration slots 0 (HF ALL, 1.5 to 31 MHz), 1 (VHF/UHF), 2 (LoRa/33cm) and 3 (ADS-B, 940 to 1120 MHz, for 978 and 1090);
   calibrate each range you use before trusting a reading.
 - **Screen** and **Jog** under Settings turn the picture the other way up or
   reverse the jog, if your H is built differently.
@@ -406,6 +420,7 @@ Thank you to everyone who has tested, reported and built DipStick.
   page at a time (PR #96); finding, tracing and testing the `touch` and
   `release` hang (issue #93); hardware runs of Lite 0.13 and 0.14; and install
   and build fixes in this README (PRs #91, #92).
+- **chevybowtie**: ADS-B 978 and 1090 in Antenna Check (pull request #104).
 - **qetuo**: testing and issue reports (band arrows into uncalibrated bands,
   button outlines on the dark themes, SWR at target as the main reading,
   23cm calibration check) and generator chip research (PR #6).
@@ -429,6 +444,7 @@ Thank you to everyone who has tested, reported and built DipStick.
 - **Kalib-KN4V**: reporting the upside-down screen on ST7789 NanoVNA-Hs (issue #9).
 - **coreymckay4433** (YouTube): the idea for Coax Test (impedance and velocity
   factor of a cable).
+- **superLost2**: a DipStick Lite right-edge text-clipping regression check (PR #87).
 
 Want to help? See [CONTRIBUTING.md](CONTRIBUTING.md).
 

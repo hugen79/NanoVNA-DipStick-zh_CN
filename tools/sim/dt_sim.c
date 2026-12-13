@@ -67,7 +67,11 @@ enum { TRC_LOGMAG = 0, TRC_SMITH = 3, TRC_SWR = 6, TRC_R = 9, TRC_X = 10 };
 #define VNA_MODE(x) 0
 
 typedef struct { freq_t lo, hi; const char *name; } dt_band_t;
+#ifdef DT_V2
+#define DT_BAND_COUNT     26
+#else
 #define DT_BAND_COUNT     24
+#endif
 #define DT_BAND_HF_FIRST    0
 #define DT_BAND_VU_FIRST   10
 #define DT_BAND_LORA_FIRST 16
@@ -116,7 +120,11 @@ static uint32_t scratch[8020 / 4];
 #define DT_SCALE2 2             // 3: the NanoVNA-F V2's 480 x 720 (build with dt_fonts_x15.c)
 #endif
 #define SIM_DW (320 * DT_SCALE2 / 2)
+#ifdef DT_FV2
+#define SIM_DH (532 * DT_SCALE2 / 2)   // the F V2's taller layout (DT_H in dt_gfx.h)
+#else
 #define SIM_DH (480 * DT_SCALE2 / 2)
+#endif
 static uint8_t fb[SIM_DH][SIM_DW][3];
 
 static systime_t chVTGetSystemTimeX(void) { return sim_now; }
@@ -363,7 +371,7 @@ static void keyl(const char *label) {
   for (int i = 0; i < 5 && M.keys[i]; i++) if (!strcmp(M.keys[i], label)) k = i;
   for (int px = 0; k >= 0 && px < 320; px++) if (dt_key_at(&M, px) == k) { x = px + 10; break; }
   if (x < 0) { printf("  FAIL no key \"%s\" on view %s\n", label, view_name[U.view]); fails++; return; }
-  tap(x, 460);
+  tap(x, DT_KEYS_Y + 16);
 }
 static void row(int i, int row_h) { tap(160, DT_STATUS_H + i * row_h + row_h / 2); }
 static int list_row_h(void) {    // as build_list() lays a settings-style list out
@@ -864,7 +872,7 @@ int main(int argc, char **argv) {
 
   printf("11a. Advanced: the Smith and R + jX charts and Coax Test, one level down\n");
   dt_go(V_MENU, M_ADV); dt_build_model();
-  expect("main menu: 9 entries, Advanced last", M.n_items == 9 && !strcmp(M.items[M_ADV].label, "Advanced") && M_ADV == M_COUNT - 1);
+  expect("main menu: 9 entries, Advanced 8th, Settings last", M.n_items == 9 && !strcmp(M.items[M_ADV].label, "Advanced") && M_ADV == M_COUNT - 2 && !strcmp(M.items[M_SETTINGS].label, "Settings") && M_SETTINGS == M_COUNT - 1);
   expect("...the SWR Chart is on it, after Tune Mode, with the band in use", !strcmp(M.items[M_SWR].label, "SWR Chart") && M_SWR == M_TUNE + 1 && M.items[M_SWR].value && !strcmp(M.items[M_SWR].value, dt_bands[dt_band].name));
   expect("...and no other chart, and no Coax Test", ({ int bad = 0; for (int i = 0; i < M.n_items; i++) if (i != M_SWR && (strstr(M.items[i].label, "Chart") || strstr(M.items[i].label, "Coax"))) bad = 1; !bad; }));
   dt_render(); expect("menu with Advanced fits its display list", !dt_gfx_overflow()); shot("menu_advanced_row");
@@ -895,6 +903,21 @@ int main(int argc, char **argv) {
   expect("later starts do not import again", import_calls == 1);
   slots[6] = slots[0]; slots[6]._reserved = DT_CAL_IMPORTED; slot_used[6] = true;
   expect("an imported slot is named IMPORTED", !strcmp(dt_slot_name(6), "IMPORTED"));
+  // Issue #95: a narrower imported calibration must not beat one made on this unit
+  { properties_t keep0 = slots[0]; bool used0 = slot_used[0];
+    slots[0]._reserved = 0; slots[0]._cal_status |= CALSTAT_APPLY; slots[0]._cal_frequency0 = 1500000; slots[0]._cal_frequency1 = 31000000; slot_used[0] = true;
+    slots[6]._cal_frequency0 = 1000000; slots[6]._cal_frequency1 = 8000000; slots[6]._cal_status |= CALSTAT_APPLY;
+    expect("40m uses the HF ALL made here, not the narrower imported one", dt_band_cal_slot(3) == 0);
+    expect("160m too", dt_band_cal_slot(0) == 0);
+    expect("30m, outside the imported one, uses HF ALL as before", dt_band_cal_slot(4) == 0);
+    slots[0]._reserved = DT_CAL_STARTER;
+    expect("an imported calibration still beats a built-in starter", dt_band_cal_slot(3) == 6);
+    slot_used[0] = false;
+    expect("and is used when it is the only one that covers the band", dt_band_cal_slot(3) == 6);
+    slots[0] = keep0; slots[0]._reserved = 0; slots[0]._cal_status |= CALSTAT_APPLY; slots[0]._cal_frequency0 = 1500000; slots[0]._cal_frequency1 = 31000000; slot_used[0] = true;
+    slots[6]._reserved = 0; slots[6]._cal_frequency0 = 6900000; slots[6]._cal_frequency1 = 7400000;
+    expect("a This-band-only calibration made here still beats HF ALL", dt_band_cal_slot(3) == 6 && dt_band_cal_slot(5) == 0);
+    slots[0] = keep0; slot_used[0] = used0; }
   slot_used[6] = false;
 
   printf("11a. Cable Check\n");
@@ -1139,12 +1162,12 @@ int main(int argc, char **argv) {
   dt_go(V_MENU, 0);
   printf("12. Touch: menu rows and soft keys\n");
   dt_go(V_MENU, 0); loop_once();
-  row(M_SETTINGS, DT_MENU_ROW_H); expect_view(V_SETTINGS, 0);
-  keyl("MENU"); expect_view(V_MENU, M_SETTINGS);
   row(M_ADV, DT_MENU_ROW_H); expect_view(V_ADV, 0);
   keyl("MENU"); expect_view(V_MENU, M_ADV);
+  row(M_SETTINGS, DT_MENU_ROW_H); expect_view(V_SETTINGS, 0);
+  keyl("MENU"); expect_view(V_MENU, M_SETTINGS);
   keyl("DOWN"); expect("DOWN wraps to top", U.sel == M_CHECK);
-  keyl("UP"); expect("UP wraps to bottom", U.sel == M_ADV);
+  keyl("UP"); expect("UP wraps to bottom", U.sel == M_SETTINGS);
   tap(160, DT_STATUS_H + M_COUNT * DT_MENU_ROW_H + 20); expect("tap below the list does nothing", U.view == V_MENU);
 
   printf("13. Long-press back from every screen\n");
@@ -1221,10 +1244,10 @@ int main(int argc, char **argv) {
     dt_ui_landscape(true); dt_ui_landscape(false);
     expect("the classic screens are left alone", rotation == 0 && !U.dirty);
     U.active = true; }
-  printf("19. The way out is the first key on every screen: MENU goes to the main menu, BACK one step back (issue 100)\n");
+  printf("19. The way out is the far right key on every screen: MENU goes to the main menu, BACK one step back (issue 100)\n");
   {
 #define WAYOUT(what, setup, label, ok) do { setup; loop_once(); dt_build_model(); \
-      expect(what ": the first key is " label, M.keys[0] && !strcmp(M.keys[0], label)); \
+      expect(what ": the far right key is " label, M.keys[0] && !strcmp(M.keys[0], label) && dt_key_at(&M, DT_W - 2) == 0); \
       keyl(label); expect(what ": " label " leads to " #ok, (ok)); } while (0)
     dt_band = 5; dt_select_band(5); U.multi_busy = 0; U.cab_busy = 0; U.cx_busy = 0; U.cal_busy = 0;
     WAYOUT("Main menu",                dt_go(V_MENU, 0),                              "BACK",   U.view == V_CHECK);
@@ -1257,6 +1280,19 @@ int main(int argc, char **argv) {
     WAYOUT("Help",                     (dt_go(V_CHECK, 0), dt_help_open()),           "BACK",   U.view == V_CHECK);
 #undef WAYOUT
     U.cx_step = 0; dt_go(V_MENU, 0); loop_once();
+  }
+  printf("Coax Test: which sweep reads the open step (found with issue #113)\n");
+  {
+    static const double m[] = {0.6, 3, 8, 9.5, 11, 13, 14.9, 15.24, 16.5, 30};
+    attached = PART_CABLE; cab_vf = 0.66; cab_k = 0.173; cab_z0 = 50; cab_end = 1; cab_disp = 0;
+    for (unsigned i = 0; i < sizeof m / sizeof *m; i++) {
+      dt_cable_t c; cab_len = m[i];
+      int s = dt_coaxtest_open(&c);
+      float got = 299792458.0f * 0.66f * c.delay / 2;
+      char name[64]; sprintf(name, "%g m of RG-58, far end open, reads right", m[i]);
+      expect(name, s >= 0 && (c.flags & (DT_CABLE_VALID | DT_CABLE_ALIAS | DT_CABLE_SHORT | DT_CABLE_LOADED)) == DT_CABLE_VALID && fabsf(got - (float)m[i]) < 0.02f * (float)m[i] + 0.03f);
+    }
+    attached = PART_ANTENNA;
   }
   fails += golden_finish(argc, argv);
   printf("\n%s: %d failure(s)\n", fails ? "FAILED" : "ALL PASSED", fails);

@@ -73,7 +73,7 @@ static int sim_serial, sim_console_resets;
 static void apply_VNA_mode(int idx, int op) { if (idx == VNA_MODE_CONNECTION && op == VNA_MODE_TOGGLE) { sim_serial ^= 1; sim_console_resets++; } }
 
 typedef struct { freq_t lo, hi; const char *name; } dt_band_t;
-#define DT_BAND_COUNT     24
+#define DT_BAND_COUNT     26
 #define DT_BAND_HF_FIRST    0
 #define DT_BAND_VU_FIRST   10
 #define DT_BAND_LORA_FIRST 16
@@ -400,8 +400,15 @@ static void jog_hold(int d, int ms) { hold_mask = d > 0 ? BUTTON_UP : BUTTON_DOW
 static void tap(int x, int y) { q_touch_x = y; q_touch_y = LCD_HEIGHT - 1 - x; /* portrait -> landscape panel */ q_touch_phase = 1; operation_requested |= OP_TOUCH; dt_ui_input(); loop_once(); }
 // Press the soft key with this label (by name, so a test still presses the same key when the layout changes)
 static void keyl(const char *label) {
+  // Upstream tests name keys in English; the Chinese build draws the translated label.
+  static const struct { const char *en, *zh; } alias[] = {
+    {"MEASURE", "测量"}, {"COAX", "同轴线"}, {"BAND+", "频段+"}, {"BAND-", "频段-"},
+    {"MENU", "菜单"}, {"BACK", "返回"}, {"CHECK", "检测"}, {"CAL", "校准"}, {"SAVE", "保存"},
+  };
+  for (size_t a = 0; a < sizeof alias / sizeof alias[0]; a++)
+    if (!strcmp(label, alias[a].en)) { label = alias[a].zh; break; }
   if (L.dirty || L.live) l_render();               // as the unit would have drawn it by now
-  for (int i = 0; i < 4; i++) if (sim_keys[i] && !strcmp(sim_keys[i], label)) { tap(i * 60 + 30, 300); return; }
+  for (int i = 0; i < 4; i++) if (sim_keys[i] && !strcmp(sim_keys[i], label)) { tap(((i + 3) & 3) * 60 + 30, 300); return; }   // the way out is drawn at the right
   printf("  FAIL no key \"%s\" on view %d\n", label, L.view); fails++;
 }
 #define SX(e) ((e) - LM_GEN)   // a Settings entry's row in the Settings list
@@ -449,6 +456,8 @@ static void text_cost(const char *str, int size) {
 
 int main(int argc, char **argv) {
   printf("DipStick Lite simulator\n");
+  expect("text at the right screen edge returns without drawing",
+         l_text(L_W, 0, 0, 1, C_TEXT, C_BG, "X") == 0);
   dt_ui_start(); loop_once();
   expect("starts on the menu with no calibration", L.view == LV_MENU);
   screen("menu");
@@ -664,12 +673,23 @@ int main(int argc, char **argv) {
     { int b = dt_band, sv = config_saves; jog_hold(1, 2000);
       expect("Antenna Check band: no repeat (each band is saved)", dt_band == (b + 1) % DT_BAND_COUNT && config_saves <= sv + 1); }
     long_push(); L.sel = LM_CABLE; push();
-    { int c = L_CFG_COAX; jog_hold(1, 2000); expect("Cable Check coax: no repeat (each step is saved)", L_CFG_COAX == (c + 1) % L_COAX_COUNT); }
+    { int c = L_CFG_COAX, sv = config_saves;
+      jog_hold(1, 2000);
+      expect("Cable Check coax: no repeat", L_CFG_COAX == (c + 1) % L_COAX_COUNT);
+      jog(-1); long_push();
+      expect("returning to the original coax needs no write", config_saves == sv);
+      push(); keyl("COAX"); jog(1); jog(-1);
+      expect("coax steps do not write flash", config_saves == sv);
+      long_push();
+      expect("leaving saves the final coax choice once", config_saves == sv + 1 && L_CFG_COAX == (c + 1) % L_COAX_COUNT);
+      push();
+    }
     l_open_band(5);
   }
   printf("5. Cable Check\n");
   long_push(); L.sel = LM_CABLE; push(); screen("cable_start");
   attached = PART_CABLE; cab_len = 15.39; cab_vf = 0.66; cab_k = 0.173; cab_end = 1;
+  int cable_saves = config_saves;
   while (L_CFG_COAX != 0) jog(1);
   keyl("测量"); expect("50 ft RG-58 open", (L.cab.flags & DT_CABLE_VALID) && !(L.cab.flags & DT_CABLE_SHORT)); screen("cable_open");
   cab_end = -1; keyl("测量"); expect("shorted far end", L.cab.flags & DT_CABLE_SHORT); screen("cable_short");
@@ -833,7 +853,14 @@ int main(int argc, char **argv) {
     l_open_band(5); l_go(LV_CHECK, 0); loop_once(); loop_once();   // its SWR graph reaches into that strip
     long_push(); expect("back on the menu", L.view == LV_MENU);
     int ink = 0; for (int y = y0; y < L_KEYS_Y; y++) for (int x = 0; x < L_W; x++) if (fb[y][x][0] | fb[y][x][1] | fb[y][x][2]) ink++;
-    expect("nothing left over from Antenna Check under the list", ink == 0);
+#ifdef DT_LITE_SMITH
+    expect("under the list: only MORE BELOW (Settings is the ninth row on the Smith build, issue #118)", ink > 0 && LM_MAIN_N > L_ROWS);
+    { L.sel = LM_MAIN_N - 1; L.dirty = true; l_render();
+      expect("at the last row the list has scrolled and Settings is on screen", L.top == LM_MAIN_N - L_ROWS && L.sel == LM_SET);
+      screen("menu_more_above"); L.sel = 0; L.top = 0; L.dirty = true; l_render(); }
+#else
+    expect("nothing left over from Antenna Check under the list", ink == 0 && LM_MAIN_N <= L_ROWS);
+#endif
     screen("menu_strip_clear");
     L.sel = 0; L.top = 0; L.dirty = true; l_render();
     uint8_t fl = L_CFG_FLAGS, bd = L_CFG_BAND;
@@ -910,7 +937,7 @@ int main(int argc, char **argv) {
     l_open_band(5);
     l_go(LV_MENU, 0); L.dirty = true; l_render();
     expect("Main menu: nothing to leave, then UP, DOWN, OPEN", !sim_keys[0] && !strcmp(sim_keys[1], "上移") && !strcmp(sim_keys[2], "下移") && !strcmp(sim_keys[3], "打开"));
-    tap(30, 300); expect("...and a tap where the first key would be does nothing", L.view == LV_MENU && L.sel == 0);
+    tap(210, 300); expect("...and a tap where the way out would be does nothing", L.view == LV_MENU && L.sel == 0);
     WAYOUT("天线检测",          l_go(LV_CHECK, 0),                                    "菜单", L.view == LV_MENU && L.sel == LM_CHECK);
     WAYOUT("Band list",              l_go(LV_BANDS, 0),                                    "菜单", L.view == LV_MENU);
     WAYOUT("调谐模式",              l_tune_open(),                                        "菜单", L.view == LV_MENU && L.sel == LM_TUNE);
@@ -934,6 +961,52 @@ int main(int argc, char **argv) {
 #endif
 #undef WAYOUT
     L.cx_step = 0; l_go(LV_MENU, 0);
+  }
+  printf("12. ADS-B 978 and 1090 (from chevybowtie's pull request #104)\n");
+  {
+    expect("26 bands, ADS-B 978 and 1090 last", DT_BAND_COUNT == 26 && !strcmp(dt_bands[24].name, "ADS-B 978") && !strcmp(dt_bands[25].name, "ADS-B 1090"));
+    slot_used[3] = false; attached = PART_ANTENNA;
+    l_go(LV_MENU, 0); L.sel = LM_CAL; push(); jog(1); jog(1); jog(1);
+    expect("ADS-B is the fourth range", L.view == LV_CAL_SETUP && L.sel == 3); screen("adsb_cal_setup");
+    push(); expect("ADS-B cal sweeps 940-1120 MHz", frequency0 == 940000000U && frequency1 == 1120000000U);
+    attached = PART_OPEN; keyl("MEASURE"); attached = PART_SHORT; keyl("MEASURE"); attached = PART_LOAD; keyl("MEASURE");
+    expect("saved to slot 3", L.view == LV_CAL_DONE && !L.cal_bad && slot_used[3]);
+    attached = PART_ANTENNA; l_open_band(25); l_go(LV_CHECK, 0); loop_once(); loop_once();
+    expect("1090: calibrated, target 1090", dt_band == 25 && dt_band_cal_slot(25) == 3 && dt_target_freq == 1090000000U);
+    screen("adsb_check_1090");
+    expect("978 has a calibration too", dt_band_cal_slot(24) >= 0);
+  }
+  printf("13. Cable Check on a short cable (issue #113)\n");
+  {
+    for (int r = 0; r < 2; r++) if (!slot_used[r]) {           // HF and VHF/UHF calibrated
+      l_go(LV_MENU, 0); L.sel = LM_CAL; push(); for (int i = 0; i < r; i++) jog(1); push();
+      attached = PART_OPEN; keyl("MEASURE"); attached = PART_SHORT; keyl("MEASURE"); attached = PART_LOAD; keyl("MEASURE");
+    }
+    expect("HF and VHF/UHF are calibrated", dt_cal_slot_for(3000000, 28000000) >= 0 && dt_cal_slot_for(50000000, 200000000) >= 0);
+    l_go(LV_MENU, 0); L.sel = LM_CABLE; push();
+    attached = PART_CABLE; cab_len = 0.61; cab_vf = 0.66; cab_k = 0.173; cab_end = 1;
+    keyl("MEASURE");
+    float len = 299792458.0f * 0.66f * L.cab.delay / 2;
+    printf("   2 ft cable reads %.2f m on %u-%u MHz\n", len, (unsigned)(L.cab.f_lo / 1000000), (unsigned)(L.cab.f_hi / 1000000));
+    expect("a 2 ft cable is measured on the VHF/UHF sweep", (L.cab.flags & DT_CABLE_VALID) && L.cab.f_lo >= 45000000);
+    expect("and reads within 5 cm", len > 0.56f && len < 0.66f); screen("cable_2ft");
+    cab_len = 12.0; keyl("MEASURE"); len = 299792458.0f * 0.66f * L.cab.delay / 2;
+    expect("a 12 m cable still reads on HF", (L.cab.flags & DT_CABLE_VALID) && !(L.cab.flags & DT_CABLE_ALIAS) && L.cab.f_lo < 45000000 && len > 11.7f && len < 12.3f);
+    cab_len = 4.0; keyl("MEASURE"); len = 299792458.0f * 0.66f * L.cab.delay / 2;
+    expect("a 4 m cable reads right whichever sweep is kept", (L.cab.flags & DT_CABLE_VALID) && !(L.cab.flags & DT_CABLE_ALIAS) && len > 3.9f && len < 4.1f);
+    // Coax Test took cables under 15 m to the VHF/UHF sweep, which only follows 8.6 m here:
+    // 30 to 45 ft read "Too long" and 49 ft read as shorted
+    static const double ft[] = {6, 20, 30, 40, 45, 49, 50, 100};
+    for (unsigned i = 0; i < sizeof ft / sizeof *ft; i++) {
+      cab_len = ft[i] * 0.3048; cab_end = 1; L.cx_err = 0; L.cx_step = 1; l_cx_open();
+      float got = 299792458.0f * 0.66f * L.cx.delay / 2 / 0.3048f;
+      char name[64]; sprintf(name, "Coax Test, open step: %g ft of RG-58 reads right", ft[i]);
+      expect(name, !L.cx_err && L.cx_step == 2 && fabsf(got - (float)ft[i]) < 0.3f);
+    }
+    cab_len = 12.0; cab_end = -1; L.cx_err = 0; L.cx_step = 1; l_cx_open();
+    expect("a real short at 12 m is still refused at the open step", L.cx_err == L_CX_SHORTED);
+    cab_end = 1; L.cx_step = 0;
+    attached = PART_ANTENNA; l_go(LV_MENU, 0);
   }
   fails += golden_finish(argc, argv);
   printf("\n%s: %d failure(s)\n", fails ? "FAILED" : "ALL PASSED", fails);

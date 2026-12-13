@@ -1,0 +1,389 @@
+DipStick Lite simulator
+  ok   text at the right screen edge returns without drawing
+  ok   starts on the menu with no calibration
+  ok   menu
+1. Calibrate HF ALL
+  ok   cal_setup
+  ok   calibration started
+  ok   cal_open
+  ok   a LOAD at the OPEN step: no warning yet, on to SHORT
+  ok   the SHORT step shows the OPEN step read a LOAD
+  ok   cal_redo_open
+  ok   REDO goes back to the OPEN step
+  ok   OPEN measured, on to SHORT
+  ok   a LOAD at the SHORT step is caught
+  ok   cal_wrong_part
+  ok   an OPEN at the SHORT step is caught
+  ok   calibrated and saved
+  ok   cal_done
+  ok   coverage: the calibration's own range is usable
+  ok   coverage: a wider sweep is not usable
+  ok   coverage: the loaded calibration stops being usable
+  ok   coverage: usable again inside the range
+1b. A unit with a small raw signal (issue #45): the right parts give no warning
+  ok   calibration started
+  ok   OPEN: no warning
+  ok   SHORT: no warning
+  ok   LOAD: no warning, calibrated and saved
+  ok   a LOAD at the SHORT step is still caught on this unit
+  ok   calibrated again
+  ok   back on a normal unit: calibrated and saved
+1c. The wrong-part check against readings recorded from a real 2.8" H, all three ranges
+  ok   HF 全段: started on the range
+  ok   HF 全段: OPEN then SHORT accepted
+  ok   HF 全段: LOAD accepted, calibration done
+  ok   HF 全段: LOAD at the OPEN step passes for now
+  ok   HF 全段: ...and is caught at the SHORT step
+  ok   HF 全段: LOAD at the SHORT step caught
+  ok   HF 全段: OPEN left on at the SHORT step caught
+  ok   HF 全段: SHORT left on at the LOAD step caught
+  ok   HF 全段: OPEN at the LOAD step caught
+  ok   HF 全段 (worse unit): started on the range
+  ok   HF 全段 (worse unit): OPEN then SHORT accepted
+  ok   HF 全段 (worse unit): LOAD accepted, calibration done
+  ok   HF 全段 (worse unit): LOAD at the OPEN step passes for now
+  ok   HF 全段 (worse unit): ...and is caught at the SHORT step
+  ok   HF 全段 (worse unit): LOAD at the SHORT step caught
+  ok   HF 全段 (worse unit): OPEN left on at the SHORT step caught
+  ok   HF 全段 (worse unit): SHORT left on at the LOAD step caught
+  ok   HF 全段 (worse unit): OPEN at the LOAD step caught
+  ok   VHF/UHF: started on the range
+  ok   VHF/UHF: OPEN then SHORT accepted
+  ok   VHF/UHF: LOAD accepted, calibration done
+  ok   VHF/UHF: LOAD at the OPEN step passes for now
+  ok   VHF/UHF: ...and is caught at the SHORT step
+  ok   VHF/UHF: LOAD at the SHORT step caught
+  ok   VHF/UHF: OPEN left on at the SHORT step caught
+  ok   VHF/UHF: SHORT left on at the LOAD step caught
+  ok   VHF/UHF: OPEN at the LOAD step caught
+  ok   VHF/UHF (worse unit): started on the range
+  ok   VHF/UHF (worse unit): OPEN then SHORT accepted
+  ok   VHF/UHF (worse unit): LOAD accepted, calibration done
+  ok   VHF/UHF (worse unit): LOAD at the OPEN step passes for now
+  ok   VHF/UHF (worse unit): ...and is caught at the SHORT step
+  ok   VHF/UHF (worse unit): LOAD at the SHORT step caught
+  ok   VHF/UHF (worse unit): OPEN left on at the SHORT step caught
+  ok   VHF/UHF (worse unit): SHORT left on at the LOAD step caught
+  ok   VHF/UHF (worse unit): OPEN at the LOAD step caught
+  ok   LoRa: started on the range
+  ok   LoRa: OPEN then SHORT accepted
+  ok   LoRa: LOAD accepted, calibration done
+  ok   LoRa: LOAD at the OPEN step passes for now
+  ok   LoRa: ...SHORT step says nothing where it is not clear
+  ok   LoRa: ...and is caught at the LOAD step
+  ok   LoRa: ...REDO goes back to OPEN
+  ok   LoRa: LOAD at the SHORT step caught
+  ok   LoRa: OPEN left on at the SHORT step caught
+  ok   LoRa: SHORT left on at the LOAD step caught
+  ok   LoRa: OPEN at the LOAD step caught
+  ok   LoRa (worse unit): started on the range
+  ok   LoRa (worse unit): OPEN then SHORT accepted
+  ok   LoRa (worse unit): LOAD accepted, calibration done
+  ok   LoRa (worse unit): LOAD at the OPEN step passes for now
+  ok   LoRa (worse unit): ...SHORT step says nothing where it is not clear
+  ok   LoRa (worse unit): ...and is caught at the LOAD step
+  ok   LoRa (worse unit): ...REDO goes back to OPEN
+  ok   LoRa (worse unit): LOAD at the SHORT step caught
+  ok   LoRa (worse unit): OPEN left on at the SHORT step caught
+  ok   LoRa (worse unit): SHORT left on at the LOAD step caught
+  ok   LoRa (worse unit): OPEN at the LOAD step caught
+1d. A weak unit near 1 GHz (issue #72): a correct kit calibrates, wrong parts are still caught
+  ok   weak unit: OPEN then SHORT accepted
+  ok   weak unit: LOAD accepted, calibration done
+  ok   weak unit: LOAD at the OPEN step caught at the SHORT step
+  ok   ...and that warning can be ignored
+  ok   weak unit: LOAD at the SHORT step caught
+  ok   weak unit: OPEN left on at the SHORT step caught
+  ok   weak unit: SHORT left on at the LOAD step caught
+  ok   weak unit: OPEN at the LOAD step caught, as OPEN and LOAD alike
+  ok   ...IGNORE finishes the calibration all the same
+2. Antenna Check on 20m
+  ok   20m open
+  ok   check_20m
+  ok   check: sweep redraw has no full-screen clear
+  ok   check: sweep redraw matches a full redraw
+  ok   check_on_target
+  ok   check, dip below band: sweep redraw has no full-screen clear
+  ok   check, dip below band: sweep redraw matches a full redraw
+  ok   check, higher SWR: sweep redraw has no full-screen clear
+  ok   check, higher SWR: sweep redraw matches a full redraw
+  ok   check_no_load
+  ok   check_dummy_load
+2a. MODE under TARGET
+  ok   MODE starts as BAND, target mid-band
+  ok   jog push -> CW, stays in Antenna Check
+  ok   check_mode_cw
+  ok   tap MODE -> DIGITAL
+  ok   push -> SSB
+  ok   push -> AM
+  ok   20m has no FM: wraps to BAND
+3. SWR chart
+  ok   chart open
+  ok   chart: sweep redraw has no full-screen clear
+  ok   chart: sweep redraw matches a full redraw
+  ok   chart
+3b. HF Overview (an EFHW for 40/20/15/10 m)
+  ok   no HF calibration: says so, sweep left alone
+  ok   hf_no_cal
+  ok   CAL goes to Calibrate
+  ok   HF Overview sweeps 1.5-31 MHz
+  ok   band names in the table after the first sweeps
+   best SWR: 160m inf 80m inf 60m 67.15 40m 1.06 30m 57.64 20m 1.26 17m 26.62 15m 1.48 12m 20.24 10m 1.45
+  ok   40m good
+  ok   20m and 15m under 2
+  ok   10m under 2.5
+  ok   30m and 17m high (no harmonic there)
+  ok   no band reads NaN (160m and 80m are off the scale here)
+  ok   hf_overview
+  ok   hf overview: sweep redraw has no full-screen clear
+  ok   hf overview: sweep redraw matches a full redraw
+  ok   jog moves the marker
+  ok   a tap on the band table leaves the marker
+  ok   a tap on the chart moves the marker to 15m
+  ok   hf_marker_15m
+  ok   CHECK opens Antenna Check on 15m
+  ok   hf_zoom_15m
+  ok   leaving restores the band sweep
+4. Tune Mode
+  ok   tune open
+  ok   调谐: sweep redraw has no full-screen clear
+  ok   调谐: sweep redraw matches a full redraw
+  ok   tune after a step: sweep redraw has no full-screen clear
+  ok   tune after a step: sweep redraw matches a full redraw
+  ok   调谐
+4b. Jog held: keeps going
+  ok   held 0.3 s: one step
+     band list held 1.4 s: 11 rows
+  ok   band list held 1.4 s: about 9 rows, one at a time
+  ok   a plain jog still works after a hold
+     chart marker held 1.4 s: 22 points
+  ok   SWR Chart marker keeps moving when held
+     Tune held 5 s: 273 steps
+  ok   held 5 s in Tune: speeds up (more than 50 steps)
+  ok   Antenna Check band: no repeat (each band is saved)
+  ok   Cable Check coax: no repeat
+  ok   returning to the original coax needs no write
+  ok   coax steps do not write flash
+  ok   leaving saves the final coax choice once
+5. Cable Check
+  ok   cable_start
+  ok   50 ft RG-58 open
+  ok   cable_open
+  ok   shorted far end
+  ok   cable_short
+5b. Coax Test
+  ok   coax_length
+  ok   length entered: 50.0 ft
+  ok   coax length: sweep redraw has no full-screen clear
+  ok   coax length: sweep redraw matches a full redraw
+  ok   coax_length_set
+  ok   MENU on the length step goes back to the menu
+  ok   back in Coax Test, length kept
+  ok   tapping STEP changes the step
+  ok   on to the open step
+  ok   coax_open
+  ok   open step refuses a shorted far end
+  ok   coax_open_shorted
+  ok   open measured
+  ok   short step warns when the far end is still open
+  ok   coax_not_shorted
+  ok   results
+   Z0 50.00 ohm (50), VF 0.660 (0.66)
+  ok   Z0 within 3% of 50
+  ok   VF within 0.02 of 0.66
+  ok   coax_result
+   75 ohm: Z0 75.00
+  ok   Z0 within 3% of 75
+  ok   coax_result_75
+   1 m jumper: Z0 50.00, VF 0.664
+  ok   1 m jumper: Z0 within 5% of 50
+6. Menu, About, easter egg
+  ok   the band list is longer than a page
+  ok   DOWN: next page, its first row
+  ok   DOWN on the last page wraps to the first
+  ok   UP on the first page wraps to the last
+  ok   the jog still moves one row after paging
+  ok   the jog scrolls the page part way
+  ok   UP on a part-scrolled page goes to its start
+  ok   calibrate list open
+  ok   a list that fits on one page: DOWN still moves one row
+  ok   and UP one row
+  ok   opening a list on a row: the page UP/DOWN would show
+  ok   main menu: the screens, Calibrate, then Settings
+  ok   Settings opens its own list
+  ok   Settings lists Generator to About
+  ok   long push in Settings: the main menu, on Settings
+  ok   MENU key in Settings: the main menu, on Settings
+  ok   menu_gen
+  ok   portrait rotation set
+  ok   menu_scrolled
+  ok   firmware update asks first
+  ok   menu_dfu_armed
+  ok   moving away cancels the ask
+  ok   second press enters firmware mode
+  ok   menu_link
+  ok   PC link shown as USB
+  ok   PC link -> serial port, console moved, saved
+  ok   menu_link_serial
+  ok   PC link back to USB
+  ok   touch calibration by the jog push runs, and is saved
+  ok   touch calibration by a tap starts only once the finger is up
+  ok   the jog still works after it (nothing left waiting for a release)
+6a. A touch held over USB does not block a console command (issue #93)
+  ok   the tap was handled, and the wait for it to lift ended for the command
+  ok   a touch that is still down does nothing more
+  ok   `release`: lifted, nothing else happened
+6b. A panel that reads pressed for good does not freeze the screen (pull request 37)
+  ok   the tap was handled, and the wait gave up
+  ok   the jog still works with the panel stuck
+  ok   freed: lifted, nothing else happened
+  ok   DUDE APPROVED after 5 taps
+  ok   about
+  ok   BACK on About: Settings, on About
+  ok   bands
+6b. Power on: last band (default) or menu
+  ok   default is last band
+  ok   power on with last band: Antenna Check on 20m
+  ok   Power on -> menu, saved
+  ok   menu_power_on
+  ok   saving another band keeps the setting
+  ok   changing ITU region keeps the setting
+  ok   power on with menu: the menu, last band still kept
+  ok   Antenna Check from there opens the kept band
+  ok   Power on back to last band
+  ok   power on: Antenna Check again
+7. Battery in the title bar
+  ok   title, band name and battery fit side by side
+  ok   menu_battery
+  ok   3.95 V shows 83%
+  ok   menu_battery_full
+  ok   4.2 V (charging) shows 100%
+  ok   GMRS/FRS band found
+  ok   check_battery_gmrs
+  ok   battery change: sweep redraw has no full-screen clear
+  ok   battery change: sweep redraw matches a full redraw
+  ok   3.74 V shows 60%
+  ok   battery low: sweep redraw has no full-screen clear
+  ok   battery low: sweep redraw matches a full redraw
+  ok   check_battery_low
+  ok   6% is shown white on red
+  ok   check_battery_empty
+  ok   below 3.2 V shows 0%
+  ok   check_no_battery_reading
+  ok   no reading: no battery field
+8. Text drawing cost
+  ok   "12.34" size 5: 8033 pixels decoded for 7830 (was 24578, 5 strips)
+  ok   "过高" size 4: 0 pixels decoded for 0 (was 0, 1 strips)
+  ok   "天线检测" size 2: 0 pixels decoded for 42 (was 42, 1 strips)
+  ok   "Free and open source (GPL)." size 1: 983 pixels decoded for 983 (was 983, 1 strips)
+9. The strip between a list and the keys
+  ok   back on the menu
+  ok   nothing left over from Antenna Check under the list
+  ok   menu_strip_clear
+  ok   a tap under the last row opens nothing (it was the hidden next row)
+  ok   same on the band list
+  ok   the last row on screen still opens
+10. Stock screens (touch calibration, touch test, firmware update): landscape
+  ok   turned to landscape
+  ok   back to portrait, full redraw asked
+  ok   after the message box a full redraw is asked, still portrait
+10b. Number pad: type the TARGET in Antenna Check, or the frequency in Tune Mode (issue 68)
+  ok   tapping TARGET opens the number pad, with nothing typed
+  ok   keys: BACK, RESET, kHz, MHz
+  ok   typed 14.2
+  ok   a second point is ignored
+  ok   the arrow key takes the last digit back
+  ok   keypad_target
+  ok   keypad_target: sweep redraw has no full-screen clear
+  ok   keypad_target: sweep redraw matches a full redraw
+  ok   MHz: back in Antenna Check with the target at 14.200
+  ok   kHz: 14150 kHz is 14.150 MHz
+  ok   a frequency outside the sweep is refused, with a reason
+  ok   keypad_target_error
+  ok   typing again clears the reason
+  ok   BACK leaves the target unchanged
+  ok   nothing typed, MHz: back unchanged
+  ok   a long push in the number pad goes back to Antenna Check
+  ok   jog push enters MHz
+  ok   nine characters at most
+  ok   a number far too big is refused, not wrapped round
+  ok   RESET: the target back to the mode's frequency
+  ok   a tap on MODE still steps the mode
+  ok   Tune Mode: tapping FREQUENCY opens the number pad, with no RESET key
+  ok   ...and Tune Mode keeps sweeping its one frequency
+  ok   keypad_tune
+  ok   BACK leaves the frequency unchanged
+  ok   146.52 MHz typed in Tune Mode
+  ok   7074 kHz typed in Tune Mode
+  ok   5 kHz is refused as too low
+  ok   9000 MHz is refused as too high
+  ok   a long push goes back to Tune Mode
+  ok   ...and from there to the menu
+10c. Leaving a screen puts its press-twice states back
+  ok   five taps on About show the banner
+  ok   ...and leaving About clears it
+  ok   an armed Firmware row is disarmed by going to another screen
+11. The way out is the first key on every screen: MENU goes to the main menu, BACK one step back (issue 100)
+  ok   Main menu: nothing to leave, then UP, DOWN, OPEN
+  ok   ...and a tap where the way out would be does nothing
+  ok   天线检测: the first key is 菜单
+  ok   天线检测: 菜单 leads to L.view == LV_MENU && L.sel == LM_CHECK
+  ok   Band list: the first key is 菜单
+  ok   Band list: 菜单 leads to L.view == LV_MENU
+  ok   调谐模式: the first key is 菜单
+  ok   调谐模式: 菜单 leads to L.view == LV_MENU && L.sel == LM_TUNE
+  ok   驻波比曲线: the first key is 菜单
+  ok   驻波比曲线: 菜单 leads to L.view == LV_MENU && L.sel == LM_CHART
+  ok   HF Overview: the first key is 菜单
+  ok   HF Overview: 菜单 leads to L.view == LV_MENU && L.sel == LM_HF
+  ok   HF Overview: the key that opens the band in Antenna Check reads CHECK
+  ok   电缆检测: the first key is 菜单
+  ok   电缆检测: 菜单 leads to L.view == LV_MENU && L.sel == LM_CABLE
+  ok   Coax Test, length step: the first key is 菜单
+  ok   Coax Test, length step: 菜单 leads to L.view == LV_MENU && L.sel == LM_COAX
+  ok   Coax Test, open step: the first key is 返回
+  ok   Coax Test, open step: 返回 leads to L.view == LV_COAX && L.cx_step == 0
+  ok   Coax Test, result: the first key is 菜单
+  ok   Coax Test, result: 菜单 leads to L.view == LV_MENU && L.sel == LM_COAX
+  ok   校准: the first key is 菜单
+  ok   校准: 菜单 leads to L.view == LV_MENU && L.sel == LM_CAL
+  ok   Calibration step: the first key is 返回
+  ok   Calibration step: 返回 leads to L.view == LV_CAL_SETUP
+  ok   校准完成: the first key is 菜单
+  ok   校准完成: 菜单 leads to L.view == LV_MENU
+  ok   设置: the first key is 菜单
+  ok   设置: 菜单 leads to L.view == LV_MENU && L.sel == LM_SET
+  ok   关于: the first key is 返回
+  ok   关于: 返回 leads to L.view == LV_SETTINGS && L.sel == SX(LM_ABOUT)
+  ok   Target number pad: the first key is 返回
+  ok   Target number pad: 返回 leads to L.view == LV_CHECK
+  ok   Tune number pad: the first key is 返回
+  ok   Tune number pad: 返回 leads to L.view == LV_TUNE
+12. ADS-B 978 and 1090 (from chevybowtie's pull request #104)
+  ok   26 bands, ADS-B 978 and 1090 last
+  ok   ADS-B is the fourth range
+  ok   adsb_cal_setup
+  ok   ADS-B cal sweeps 940-1120 MHz
+  ok   saved to slot 3
+  ok   1090: calibrated, target 1090
+  ok   adsb_check_1090
+  ok   978 has a calibration too
+13. Cable Check on a short cable (issue #113)
+  ok   HF and VHF/UHF are calibrated
+   2 ft cable reads 0.61 m on 45-475 MHz
+  ok   a 2 ft cable is measured on the VHF/UHF sweep
+  ok   and reads within 5 cm
+  ok   cable_2ft
+  ok   a 12 m cable still reads on HF
+  ok   a 4 m cable reads right whichever sweep is kept
+  ok   Coax Test, open step: 6 ft of RG-58 reads right
+  ok   Coax Test, open step: 20 ft of RG-58 reads right
+  ok   Coax Test, open step: 30 ft of RG-58 reads right
+  ok   Coax Test, open step: 40 ft of RG-58 reads right
+  ok   Coax Test, open step: 45 ft of RG-58 reads right
+  ok   Coax Test, open step: 49 ft of RG-58 reads right
+  ok   Coax Test, open step: 50 ft of RG-58 reads right
+  ok   Coax Test, open step: 100 ft of RG-58 reads right
+  ok   a real short at 12 m is still refused at the open step
+
+ALL PASSED: 0 failure(s)

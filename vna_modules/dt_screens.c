@@ -137,20 +137,27 @@ static int key_count(const dt_model_t *m) {
   return n;
 }
 
-static void key_geometry(const dt_model_t *m, int k, int *x, int *w) {
+// Where the keys sit. keys[] lists the way out first (MENU, BACK or CANCEL) and
+// the main action last. On screen the way out is always the far right key and
+// the main action is the one just left of it; the rest keep their order.
+static int key_index(int n, int pos) { return n > 1 ? (pos + 1) % n : pos; }   // screen position -> index in keys[]
+
+static void key_geometry(const dt_model_t *m, int pos, int *x, int *w) {
   int n = key_count(m);
-  int units = n + (m->key_wide_last ? 1 : 0);
+  int wide = (m->key_wide_last && n > 1) ? n - 2 : -1;   // the main action takes double width
+  int units = n + (wide >= 0 ? 1 : 0);
   int u = DT_W / (units ? units : 1);
-  *x = k * u;
-  *w = (k == n - 1) ? DT_W - k * u : u;
+  *x = (pos + (wide >= 0 && pos > wide ? 1 : 0)) * u;
+  *w = (pos == n - 1) ? DT_W - *x : (pos == wide ? 2 * u : u);
 }
 
+// Which key (index in keys[]) is drawn at this x
 int dt_key_at(const dt_model_t *m, int x) {
   int n = key_count(m);
-  for (int k = 0; k < n; k++) {
+  for (int pos = 0; pos < n; pos++) {
     int kx, kw;
-    key_geometry(m, k, &kx, &kw);
-    if (x >= kx && x < kx + kw) return k;
+    key_geometry(m, pos, &kx, &kw);
+    if (x >= kx && x < kx + kw) return key_index(n, pos);
   }
   return -1;
 }
@@ -159,9 +166,9 @@ static void soft_keys(const dt_model_t *m) {
   int n = key_count(m);
   if (!n) return;
   dt_hline(0, DT_KEYS_Y, DT_W, 1, T->accent);
-  for (int k = 0; k < n; k++) {
-    int x, w;
-    key_geometry(m, k, &x, &w);
+  for (int pos = 0; pos < n; pos++) {
+    int x, w, k = key_index(n, pos);
+    key_geometry(m, pos, &x, &w);
     bool main = (k == n - 1);
     // Every key is drawn as a button (filled, outlined, a gap between keys) so it
     // reads as one in every theme; the main action is filled with the accent color
@@ -171,7 +178,7 @@ static void soft_keys(const dt_model_t *m) {
     dt_color_t c = main ? T->on_accent : T->accent_text;
     if (m->keys[k][0] == DT_KEY_DOWN[0])    tri_down(x + w / 2, DT_KEYS_Y + DT_KEYS_H / 2, 9, c);
     else if (m->keys[k][0] == DT_KEY_UP[0]) tri_up(x + w / 2, DT_KEYS_Y + DT_KEYS_H / 2, 9, c);
-    else dt_text(x + w / 2, DT_KEYS_Y + 11, &dt_font_bodyb, c, DT_CENTER, m->keys[k]);
+    else dt_text(x + w / 2, DT_KEYS_Y + 11 + (DT_KEYS_H - 36) / 2, &dt_font_bodyb, c, DT_CENTER, m->keys[k]);
   }
 }
 
@@ -384,7 +391,12 @@ static void build_check(const dt_model_t *m) {
   } else row(y, rh, "BAND EDGES", "-", T->text);
   y += rh;
   dt_fmt_freq(b2, m->target);
-  row(y, rh, "TARGET (TAP TO TYPE)", dt_strdup(b2), T->accent_text); y += rh;
+  { // drawn as a field, so it reads as something to tap
+    const char *tv = dt_strdup(b2);
+    int tw = dt_text_width(&dt_font_body, tv) + 16;
+    dt_frame(DT_W - 6 - tw, y + 3, tw, rh - 7, 1, T->accent);
+    row(y, rh, "TARGET (TAP TO TYPE)", tv, T->accent_text); y += rh;
+  }
   // MODE is a sub of TARGET: indented, snaps the target into that band-plan segment
   row_at(y, DT_CHECK_MODE_H, 32, "MODE (TAP OR PUSH)", m->mode ? m->mode : "-", T->accent_text); y += DT_CHECK_MODE_H;
   // Action row: trim hint
@@ -704,15 +716,16 @@ static void build_about(const dt_model_t *m) {
   dt_rect(18, 44, 60, 60, T->accent);
   dt_text(48, 60, &dt_font_big, T->on_accent, DT_CENTER, "DT");
   dt_text(92, 42, &dt_font_title, T->strong, DT_LEFT, "DipStick");
-  dt_text(92, 72, &dt_font_body, T->text, DT_LEFT, "by Dude Tested");
-  dt_text(92, 94, &dt_font_small, T->muted, DT_LEFT, m->version ? m->version : "");
+  dt_text(92, 73, &dt_font_smallb, T->accent_text, DT_LEFT, "社区共建");    // for everyone who tests, reports and sends code
+  dt_text(92, 87, &dt_font_body, T->text, DT_LEFT, "由 Dude Tested 和朋友们制作");
+  dt_text(92, 104, &dt_font_small, T->muted, DT_LEFT, m->version ? m->version : "");
   int y = 120;
   dt_hline(0, y, DT_W, 1, T->border);
   y += 10;
   y += wrap(18, y, DT_W - 36, &dt_font_body, T->para,
-            "Free and open source (GPL). Built on NanoVNA-D by DiSlord, from the original NanoVNA by edy555.", 18) + 8;
+            "免费开源（GPL）。由 DiSlord 基于 NanoVNA-D 开发，源自 edy555 的初代 NanoVNA。", 18) + 8;
   y += wrap(18, y, DT_W - 36, &dt_font_small, T->muted,
-            "Text: Atkinson Hyperlegible, Braille Institute (SIL OFL). Presets: ideas from NanoAnalyzer by pcpackrat.", 15) + 10;
+            "字体：Atkinson Hyperlegible（Braille Institute，SIL OFL）。预设：参考 pcpackrat 的 NanoAnalyzer。", 15) + 10;
   (void)y;                                   // QR codes removed for the CN build
   if (m->stamp) {                              // easter egg: 5 taps on this screen
     int sw = DT_W - 16, sh = 64, sx = 8, sy = 124;   // over the credits text

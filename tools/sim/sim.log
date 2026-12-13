@@ -1,0 +1,693 @@
+1. First power-on, nothing calibrated
+  ok   first start looks for stock-layout calibrations once
+  ok   view MENU sel 6 (got MENU sel 6)
+  ok   rotation set to portrait
+  ok   Calibrate says START HERE
+  ok   starter calibrations installed in the 3 preset slots
+  ok   named STARTER
+  ok   HF starter: OPEN and SHORT the right way round (ER > 0, ES < 0 at the H4's HF)
+  ok   an old swapped starter is replaced on start
+  ok   a calibration of your own is never touched
+  ok   20m measures straight away on the starter: STARTER CAL in the bar
+  ok   no reinstall when starters are there
+2. Calibrate HF ALL with the jog, including a wrong part
+  ok   view CAL_SETUP sel 0 (got CAL_SETUP sel 0)
+  ok   view CAL_STEP sel -1 (got CAL_STEP sel 0)
+  ok   step 1 OPEN
+  ok   sweep set to 1.5-31 MHz, 201 points
+  ok   OPEN accepted, now SHORT
+  ok   OPEN again on SHORT step is caught
+  ok   SHORT accepted after re-measure
+  ok   SHORT on LOAD step is caught
+  ok   view CAL_DONE sel -1 (got CAL_DONE sel 0)
+  ok   saved to slot 0
+  ok   your calibration replaced the HF starter
+3. Calibration on VHF/UHF and at UHF with a wrong part (phase rotates a lot at 900 MHz)
+  ok   LoRa/33cm range
+  ok   LOAD on SHORT step caught at UHF
+  ok   slot 2 saved
+3a. Weak signal above 900 MHz (23cm on a real H4)
+  ok   weak OPEN accepted (not called a LOAD)
+  ok   weak SHORT accepted
+  ok   view CAL_DONE sel -1 (got CAL_DONE sel 0)
+  ok   LOAD on the OPEN step can't be told apart yet: accepted
+  ok   ...but the SHORT step catches it
+  ok   REDO OPEN goes back to step 1
+  ok   then saves cleanly
+3b. A unit with a small raw signal on every band (issue #45)
+  ok   small OPEN accepted (not called a LOAD)
+  ok   small SHORT accepted
+  ok   SHORT on the LOAD step is still caught
+  ok   view CAL_DONE sel -1 (got CAL_DONE sel 0)
+  ok   a LOAD on the OPEN step is not judged alone
+  ok   ...the SHORT step catches it
+  ok   slot 1 saved
+3c. The wrong-part check against readings recorded from a real H4, all three ranges
+  ok   HF ALL: OPEN then SHORT accepted
+  ok   HF ALL: LOAD accepted, calibration done
+  ok   HF ALL: LOAD at the OPEN step passes for now
+  ok   HF ALL: ...and is caught at the SHORT step
+  ok   HF ALL: LOAD at the SHORT step caught
+  ok   HF ALL: OPEN left on at the SHORT step caught
+  ok   HF ALL: SHORT left on at the LOAD step caught
+  ok   HF ALL: OPEN at the LOAD step caught
+  ok   HF ALL (worse unit): OPEN then SHORT accepted
+  ok   HF ALL (worse unit): LOAD accepted, calibration done
+  ok   HF ALL (worse unit): LOAD at the OPEN step passes for now
+  ok   HF ALL (worse unit): ...and is caught at the SHORT step
+  ok   HF ALL (worse unit): LOAD at the SHORT step caught
+  ok   HF ALL (worse unit): OPEN left on at the SHORT step caught
+  ok   HF ALL (worse unit): SHORT left on at the LOAD step caught
+  ok   HF ALL (worse unit): OPEN at the LOAD step caught
+  ok   VHF/UHF: OPEN then SHORT accepted
+  ok   VHF/UHF: LOAD accepted, calibration done
+  ok   VHF/UHF: LOAD at the OPEN step passes for now
+  ok   VHF/UHF: ...and is caught at the SHORT step
+  ok   VHF/UHF: LOAD at the SHORT step caught
+  ok   VHF/UHF: OPEN left on at the SHORT step caught
+  ok   VHF/UHF: SHORT left on at the LOAD step caught
+  ok   VHF/UHF: OPEN at the LOAD step caught
+  ok   VHF/UHF (worse unit): OPEN then SHORT accepted
+  ok   VHF/UHF (worse unit): LOAD accepted, calibration done
+  ok   VHF/UHF (worse unit): LOAD at the OPEN step passes for now
+  ok   VHF/UHF (worse unit): ...and is caught at the SHORT step
+  ok   VHF/UHF (worse unit): LOAD at the SHORT step caught
+  ok   VHF/UHF (worse unit): OPEN left on at the SHORT step caught
+  ok   VHF/UHF (worse unit): SHORT left on at the LOAD step caught
+  ok   VHF/UHF (worse unit): OPEN at the LOAD step caught
+  ok   LoRa: OPEN then SHORT accepted
+  ok   LoRa: LOAD accepted, calibration done
+  ok   LoRa: LOAD at the OPEN step passes for now
+  ok   LoRa: ...SHORT step says nothing where it is not clear
+  ok   LoRa: ...and is caught at the LOAD step
+  ok   LoRa: ...with REDO OPEN offered
+  ok   LoRa: LOAD at the SHORT step caught
+  ok   LoRa: OPEN left on at the SHORT step caught
+  ok   LoRa: SHORT left on at the LOAD step caught
+  ok   LoRa: OPEN at the LOAD step caught
+  ok   LoRa (worse unit): OPEN then SHORT accepted
+  ok   LoRa (worse unit): LOAD accepted, calibration done
+  ok   LoRa (worse unit): LOAD at the OPEN step passes for now
+  ok   LoRa (worse unit): ...SHORT step says nothing where it is not clear
+  ok   LoRa (worse unit): ...and is caught at the LOAD step
+  ok   LoRa (worse unit): ...with REDO OPEN offered
+  ok   LoRa (worse unit): LOAD at the SHORT step caught
+  ok   LoRa (worse unit): OPEN left on at the SHORT step caught
+  ok   LoRa (worse unit): SHORT left on at the LOAD step caught
+  ok   LoRa (worse unit): OPEN at the LOAD step caught
+3d. Main menu notes line up with their entries
+  ok   Advanced's note names the charts
+  ok   SWR Chart's note is about SWR across the band
+  ok   Coax Test's note is about Z0
+  ok   Settings' note is about settings
+4. Antenna Check: 20m dipole resonant at 14.050 MHz
+  ok   view GROUPS sel 0 (got GROUPS sel 0)
+  ok   view BANDS sel 0 (got BANDS sel 0)
+  ok   view BANDS sel 5 (got BANDS sel 5)
+  ok   view CHECK sel -1 (got CHECK sel 0)
+  ok   20m selected
+  ok   HF ALL calibration loaded
+  ok   dip near 14.050 MHz
+  ok   SWR 1.20
+  ok   trim hint is SHORTEN (dip below target)
+  ok   jog moves target up
+4a. Typing the TARGET (issue #68)
+  ok   tapping TARGET opens the number pad, titled for it
+  ok   keys: BACK, RESET, kHz, MHz
+  ok   the opening tap typed nothing
+  ok   typed 14.2
+  ok   keypad_target fits its display list
+  ok   MHz: back in Antenna Check with the target at 14.200
+  ok   the screen shows it, and the hint still says SHORTEN
+  ok   kHz: 14150 kHz is 14.150 MHz
+  ok   a frequency outside the sweep is refused, with a reason
+  ok   BACK leaves the target unchanged
+  ok   nothing typed, MHz: back unchanged
+  ok   holding the push in the number pad goes back to Antenna Check
+  ok   RESET: back to the mode center
+  ok   RESET after a jog nudge too
+  ok   MODE starts as BAND
+  ok   tap MODE -> CW
+  ok   tap MODE -> DIGITAL
+  ok   tap MODE -> SSB
+  ok   RESET snaps back to SSB center
+  ok   jog push -> AM, stays in Antenna Check
+  ok   keys: MENU, down, BAND, up, SAVE
+4a. Band up / down
+  ok   BAND up: 20m -> 17m
+  ok   target follows the band
+  ok   up twice more: 12m
+  ok   no flash write while stepping
+  ok   remembered once it settles: one write
+  ok   down four: 30m
+  ok   10m steps up to 6m (VHF/UHF cal)
+  ok   160m is the bottom: stays
+  ok   LoRa 915 steps down to LoRa 868, not 33cm
+  ok   Airband up: MURS (services by frequency)
+  ok   CB up: Airband
+  ok   33cm up opens uncalibrated 23cm anyway
+  ok   ...showing NO CAL and the CAL key
+  ok   back down to 33cm: calibrated again
+  ok   view MENU sel 0 (got MENU sel 0)
+4f. Target SWR is the big number, best SWR in its own row
+  ok   big number is the SWR at the 14.175 target, worse than the dip
+  ok   stars rate the target SWR
+  ok   target on the dip: big number 1.20, 5 stars
+  ok   dip below the sweep: flagged, target SWR still shown
+  ok   star scale
+4b. Save and compare
+  ok   leftover flash reads as nothing saved
+  ok   the last key is SAVE
+  ok   view SAVED sel 0 (got SAVED sel 0)
+  ok   one result saved
+  ok   saved SWR 1.20 at 14.050
+  ok   saved on 20m with a full curve
+  ok   list row reads #1 20m
+  ok   saved row gets 5 stars at 1.20
+  ok   view CHECK sel -1 (got CHECK sel 0)
+  ok   COMPARE draws #1
+  ok   compare title and saved curve
+  ok   the BAND key is CLEAR while comparing
+  ok   CLEAR removes it
+  ok   only the newest 10 are kept
+  ok   new save is selected
+  ok   DELETE asks first
+  ok   key reads DELETE?
+  ok   second press deletes #11
+  ok   moving disarms DELETE
+  ok   compare from the list
+  ok   BAND up clears the compare
+  ok   view SAVED sel 8 (got SAVED sel 8)
+  ok   menu shows the count
+  ok   menu says 9 saved
+4d. Calibration spike repair
+  ok   4 spiked points repaired, nothing else
+  ok   repaired values sit on the line
+  ok   a small real step is left alone
+4c. Tune mode
+  ok   view TUNE sel 0 (got TUNE sel 0)
+  ok   starts at the dip, 10 kHz steps
+  ok   one-frequency sweep
+  ok   live SWR, R and X
+  ok   best seen starts at the reading
+  ok   1.20 in Tune Mode earns 5 stars
+  ok   jog moves 10 kHz and restarts best
+  ok   above resonance reads inductive
+  ok   jog push changes the step to 100 kHz
+  ok   - key steps down
+  ok   below resonance reads capacitive
+  ok   STEP wraps round to 10 kHz
+  ok   no calibration at 600 MHz: warned
+4e. Typing a frequency
+  ok   view KEYPAD sel 0 (got KEYPAD sel 0)
+  ok   Tune's number pad: its own title, no RESET key
+  ok   still sweeping one frequency (Tune Mode kept)
+  ok   typed text
+  ok   backspace
+  ok   only one decimal point
+  ok   view TUNE sel 0 (got TUNE sel 0)
+  ok   MHz: 14.074 MHz
+  ok   step kept at 10 kHz
+  ok   measures there
+  ok   view KEYPAD sel 0 (got KEYPAD sel 0)
+  ok   kHz: 7.150 MHz
+  ok   5 kHz refused with a reason
+  ok   9 GHz refused
+  ok   0.05 MHz = 50 kHz, step shrinks to fit
+  ok   BACK leaves it unchanged
+  ok   jog push enters MHz
+  ok   long press backs out to Tune
+  ok   view MENU sel 2 (got MENU sel 2)
+  ok   leaving restores the 20m sweep
+4a. Calibration coverage of the current sweep
+  ok   coverage: the calibration's own range is usable
+  ok   coverage: a sweep past the high end is not
+  ok   coverage: a sweep below the low end is not
+  ok   status bar shows NO CAL when the sweep exceeds the calibration
+  ok   status bar is calibrated again inside the range
+5. A perfect match no longer flashes the easter egg
+  ok   no DUDE APPROVED on Antenna Check
+  ok   About: 4 taps, nothing yet
+  ok   About: 5 taps show DUDE APPROVED
+  ok   leaving resets it
+6. Nothing connected and a dummy load
+  ok   open detected
+  ok   flat response detected
+  ok   dummy load does not earn the stamp
+7. Multi-band scan: fan dipole on 40/20/15m
+  ok   view MULTI sel 0 (got MULTI sel 0)
+  ok   10 HF bands scanned
+  ok   40m best near 7.10
+  ok   20m best near 14.20
+  ok   15m best at the true dip 21.252 (other elements pull it down)
+  ok   back on 20m after the scan
+  ok   40m row has stars, a band with no dip has none
+  ok   GROUP -> VHF/UHF, 2m etc scanned with slot 1
+  ok   GROUP wraps to HF
+  ok   view CHECK sel -1 (got CHECK sel 0)
+  ok   tapping 40m opens it
+8. A band with no calibration goes to calibration
+  ok   view GROUPS sel 0 (got GROUPS sel 0)
+  ok   view BANDS sel 0 (got BANDS sel 0)
+  ok   view CHECK sel -1 (got CHECK sel 0)
+  ok   LoRa 433 uses VHF/UHF slot
+  ok   view BANDS sel 0 (got BANDS sel 0)
+  ok   view CHECK sel -1 (got CHECK sel 0)
+  ok   Airband 118-137 inside VHF/UHF cal
+  ok   view CAL_SETUP sel 1 (got CAL_SETUP sel 1)
+8b. CB and 23cm presets
+  ok   view BANDS sel 4 (got BANDS sel 4)
+  ok   CB opens with the HF ALL calibration
+  ok   view BANDS sel 5 (got BANDS sel 5)
+  ok   23cm has no preset cal: goes to This band only
+  ok   23cm cal sweeps 1210-1330 MHz
+  ok   23cm calibrated into a band slot
+  ok   then Antenna Check on 23cm
+8c. Power-on returns to the last band
+  ok   40m chosen and remembered
+  ok   powers up in Antenna Check on 40m
+  ok   if that calibration is gone, the HF starter fills in and 40m still opens
+9. Not calibrated warning on Antenna Check
+  ok   uncal flag and CAL key
+  ok   view CAL_SETUP sel -1 (got CAL_SETUP sel 0)
+  ok   view MENU sel 6 (got MENU sel 6)
+10. Settings
+  ok   view SETTINGS sel 0 (got SETTINGS sel 0)
+  ok   theme changed and saved
+  ok   theme cycles back
+  ok   brightness 70 -> 75
+  ok   brightness 100 -> 25 wraps
+  ok   screen flipped
+  ok   flipped screen: same wheel turn now moves up
+  ok   and back down
+  ok   screen back
+  ok   jog reversed
+  ok   reversed jog moves up instead
+  ok   jog normal again
+  ok   touch calibration ran and portrait restored
+  ok   and it ran in landscape
+  ok   touch calibration by a tap starts only once the finger is up
+  ok   the jog still works after it (nothing left waiting for a release)
+  ok   the Settings list is long enough to be tightened
+  ok   view ABOUT sel -1 (got ABOUT sel 0)
+  ok   view SETTINGS sel 11 (got SETTINGS sel 11)
+  ok   tapping ITU region changes the ITU region, not the row above
+  ok   view SETTINGS sel 5 (got SETTINGS sel 5)
+  ok   Reference 50 ohm
+  ok   Reference 75 ohm
+  ok   back to 50 ohm
+  ok   view SETTINGS sel 6 (got SETTINGS sel 6)
+  ok   ITU starts Region 2
+  ok   ITU -> Region 3
+  ok   ITU -> Region 1
+  ok   R1 20m SSB midpoint
+  ok   band 2 is 60m
+  ok   Region 1 60m: 5.2585-5.4065 MHz (the UK segments)
+  ok   ...swept 5.1845-5.4805, BAND target its centre 5.3325
+  ok   ...CW target unchanged at 5.3605
+  ok   ITU wraps to Region 2
+  ok   R2 20m SSB midpoint
+  ok   Region 2 60m keeps the US channels, 5.3305-5.4065
+  ok   view SETTINGS sel 7 (got SETTINGS sel 7)
+  ok   generator chip shown
+  ok   generator chip MS5351, applied
+  ok   cycles back to Si5351
+  ok   view SETTINGS sel 8 (got SETTINGS sel 8)
+  ok   Back up with no card says so
+  ok   moving on clears the message
+  ok   Restore asks first
+  ok   second press tries, no card
+  ok   moving away disarms Restore
+  ok   view SETTINGS sel 10 (got SETTINGS sel 10)
+  ok   Firmware update asks first
+  ok   moving away disarms it
+  ok   view ABOUT sel -1 (got ABOUT sel 0)
+  ok   view SETTINGS sel 11 (got SETTINGS sel 11)
+  ok   view MENU sel 8 (got MENU sel 8)
+11. Charts (DipStick's own, portrait)
+  ok   view CHART sel -1 (got CHART sel 0)
+  ok   SWR chart, still DipStick, portrait
+  ok   101 samples over the band view
+  ok   marker starts on the dip (~14.050 MHz, SWR 1.20)
+  ok   chart_swr fits its display list
+  ok   jog moves the marker
+  ok   a moved marker stays put
+  ok   tap jumps the marker
+  ok   jog push: Smith chart
+  ok   Smith data is gamma (|g| <= 1)
+  ok   chart_smith fits its display list
+  ok   CHART key: R + jX chart
+  ok   R/X data: R near 60 at the marker sample nearest the dip
+  ok   chart_rx fits its display list
+  ok   band up from the chart: 17m, marker back on the dip
+  ok   MENU from a chart opened on the main menu goes back there, even after CHART moved to R + jX
+  ok   view MENU sel 3 (got MENU sel 3)
+  ok   view GROUPS sel 0 (got GROUPS sel 0)
+  ok   no Classic Mode in the menu
+11a. Advanced: the Smith and R + jX charts and Coax Test, one level down
+  ok   main menu: 9 entries, Advanced 8th, Settings last
+  ok   ...the SWR Chart is on it, after Tune Mode, with the band in use
+  ok   ...and no other chart, and no Coax Test
+  ok   menu with Advanced fits its display list
+  ok   view ADV sel 0 (got ADV sel 0)
+  ok   Advanced: titled, 3 entries in order
+  ok   ...charts show the band in use
+  ok   ...keys: MENU, UP, DOWN, OPEN
+  ok   Advanced fits its display list
+  ok   UP wraps to Coax Test
+  ok   DOWN wraps to Smith Chart
+  ok   jog moves down the list
+  ok   push opens that chart
+  ok   view ADV sel 1 (got ADV sel 1)
+  ok   tap a row: Smith chart
+  ok   a chart opened from Advanced: the way out reads BACK
+  ok   view ADV sel 0 (got ADV sel 0)
+  ok   CHART twice from Smith: the SWR chart
+  ok   ...and back still returns to Advanced, where it was opened
+  ok   view GROUPS sel 0 (got GROUPS sel 0)
+  ok   view COAXT sel -1 (got COAXT sel 0)
+  ok   view ADV sel 2 (got ADV sel 2)
+  ok   tap below the list does nothing
+  ok   view MENU sel 7 (got MENU sel 7)
+  ok   view MENU sel 7 (got MENU sel 7)
+  ok   tap the title: Advanced has a help page
+  ok   power-on starts DipStick even with the old Classic flag set
+  ok   old Classic flag alone keeps Region 2
+  ok   later starts do not import again
+  ok   an imported slot is named IMPORTED
+  ok   40m uses the HF ALL made here, not the narrower imported one
+  ok   160m too
+  ok   30m, outside the imported one, uses HF ALL as before
+  ok   an imported calibration still beats a built-in starter
+  ok   and is used when it is the only one that covers the band
+  ok   a This-band-only calibration made here still beats HF ALL
+11a. Cable Check
+  ok   view CABLE sel -1 (got CABLE sel 0)
+  ok   starts with nothing measured, feet, RG-58
+  ok   jog picks RG-8X (VF 0.78)
+  ok   theme kept
+  ok   measured: valid, open end
+     length 10.000 m (true 10.000)
+  ok   10 m cable reads within 1%
+  ok   loss at 28 and 146 MHz, more at 146
+     loss 0.26 dB at 28 MHz (true 0.26), 0.60 dB at 146 MHz (true 0.60)
+  ok   loss within 0.05 dB
+  ok   back on the band's calibration afterwards
+  ok   cable screen fits
+  ok   20m in use: LOSS ON 20m shown
+  ok   view CABLE_TBL sel -1 (got CABLE_TBL sel 0)
+  ok   loss table: 12 bands, all measured, LoRa too
+     table: 160m 0.07 dB  €  0.20/100ft | 20m 0.19 dB  €  0.57/100ft | 70cm 1.05 dB  €  3.19/100ft | LoRa 915 1.51 dB  €  4.61/100ft
+  ok   LoRa 915 loss within 0.1 dB
+  ok   per 100 ft from the length
+  ok   table fits
+  ok   view CABLE sel -1 (got CABLE sel 0)
+  ok   view CABLE sel -1 (got CABLE sel 0)
+  ok   units: metres
+     short jumper 0.800 m (true 0.800)
+  ok   0.8 m jumper within 3 cm
+     long run 60.00 m (true 60.00)
+  ok   60 m run within 1%
+     short at 25.00 m (true 25.00)
+  ok   shorted far end: flagged, distance to it
+  ok   antenna still on the end: says so
+     RG-58   0.3 m open, disp 0 glitch 0: 0.30 m open
+  ok   open far end reads open
+  ok   shorted far end reads short
+     RG-58   5.0 m open, disp 0 glitch 0: 5.00 m open
+  ok   open far end reads open
+  ok   shorted far end reads short
+     RG-58  10.0 m open, disp 0 glitch 0: 10.00 m open
+  ok   open far end reads open
+  ok   shorted far end reads short
+     RG-58  14.2 m open, disp 0 glitch 0: 14.20 m open
+  ok   open far end reads open
+  ok   shorted far end reads short
+     RG-58  15.4 m open, disp 0 glitch 0: 15.40 m open
+  ok   open far end reads open
+  ok   shorted far end reads short
+     RG-58  50.0 m open, disp 0 glitch 0: 50.00 m open
+  ok   open far end reads open
+  ok   shorted far end reads short
+     RG-58   0.3 m open, disp 1 glitch 0: 0.30 m open
+  ok   open far end reads open
+  ok   shorted far end reads short
+     RG-58   5.0 m open, disp 1 glitch 0: 5.01 m open
+  ok   open far end reads open
+  ok   shorted far end reads short
+     RG-58  10.0 m open, disp 1 glitch 0: 10.02 m open
+  ok   open far end reads open
+  ok   shorted far end reads short
+     RG-58  14.2 m open, disp 1 glitch 0: 14.23 m open
+  ok   open far end reads open
+  ok   shorted far end reads short
+     RG-58  15.4 m open, disp 1 glitch 0: 15.53 m open
+  ok   open far end reads open
+  ok   shorted far end reads short
+     RG-58  50.0 m open, disp 1 glitch 0: 50.42 m open
+  ok   open far end reads open
+  ok   shorted far end reads short
+     RG-58   0.3 m open, disp 2 glitch 0: 0.30 m open
+  ok   open far end reads open
+  ok   shorted far end reads short
+     RG-58   5.0 m open, disp 2 glitch 0: 5.02 m open
+  ok   open far end reads open
+  ok   shorted far end reads short
+     RG-58  10.0 m open, disp 2 glitch 0: 10.04 m open
+  ok   open far end reads open
+  ok   shorted far end reads short
+     RG-58  14.2 m open, disp 2 glitch 0: 14.26 m open
+  ok   open far end reads open
+  ok   shorted far end reads short
+     RG-58  15.4 m open, disp 2 glitch 0: 15.66 m open
+  ok   open far end reads open
+  ok   shorted far end reads short
+     RG-58  50.0 m open, disp 2 glitch 0: 50.85 m open
+  ok   open far end reads open
+  ok   shorted far end reads short
+  ok   only a LoRa calibration: still measures
+  ok   no calibration: asks for one
+11c. Coax Test
+  ok   view COAXT sel -1 (got COAXT sel 0)
+  ok   Coax Test: length 50.0 ft
+  ok   Coax Test: BACK key on the length step (it goes to Advanced)
+  ok   view ADV sel 2 (got ADV sel 2)
+  ok   Coax Test: back in, length kept
+  ok   Coax Test: on to the open step
+  ok   Coax Test: open step refuses a shorted far end
+  ok   Coax Test: open measured
+  ok   Coax Test: short step warns when still open
+  ok   Coax Test: results
+     Z0 50.00 (50), VF 0.660 (0.66)
+  ok   Coax Test: Z0 50 within 3%
+  ok   Coax Test: VF 0.66 within 0.02
+  ok   Coax Test: keys BACK, FT, AGAIN, USE VF
+  ok   USE VF: Cable Check now uses custom VF 0.66
+     75 ohm: Z0 75.00
+  ok   Coax Test: Z0 75 within 3%
+  ok   Coax Test: no VF without a length
+  ok   Coax Test: AGAIN starts over at the length step
+  ok   view ADV sel 2 (got ADV sel 2)
+  ok   measured on RG-8X before the list
+  ok   COAX opens the list on the current cable
+  ok   opening the list does not change the cable
+  ok   coax list fits
+  ok   jog previews RG-58, not saved yet
+  ok   CANCEL restores the cable
+  ok   tap the COAX row opens the list
+  ok   LMR-400 has a row
+  ok   tap selects LMR-400 and closes the list
+  ok   tap above the box cancels
+  ok   jog push selects the highlighted cable
+  ok   long press closes the list
+  ok   holding the jog scrolls the list
+  ok   CUSTOM fits a Cancel-sized key
+  ok   CUSTOM opens a blank 0.XX
+  ok   custom keypad fits
+  ok   jog moves the keypad highlight
+  ok   push types the highlighted digit
+  ok   CANCEL returns to the list without saving
+  ok   OK with nothing returns the last cable
+  ok   keypad keys can be tapped
+  ok   typed 0.72 and the 0. stayed
+  ok   a third digit is ignored
+  ok   OK saves Custom 0.72
+  ok   menu shows Custom
+  ok   CUSTOM reopens blank
+  ok   OK wants both digits
+  ok   long press leaves the editor and keeps Custom
+  ok   back on Custom 0.72
+  ok   jog steps the custom velocity factor
+  ok   0.25 is refused: 0.30 or more
+  ok   still Custom 0.73 after the refusal
+  ok   the jog stops at 0.30
+  ok   SELECT clears Custom for the named cable
+  ok   view MENU sel 4 (got MENU sel 4)
+11b. Help pages, 75 ohm reference, Tune data
+  ok   Antenna Check has help
+  ok   view HELP sel -1 (got HELP sel 0)
+  ok   help page for Antenna Check
+  ok   help fits
+  ok   view CHECK sel -1 (got CHECK sel 0)
+  ok   help page for MENU: all of it shows
+  ok   help page for CHECK: all of it shows
+  ok   help page for MULTI: all of it shows
+  ok   help page for COAXT: all of it shows
+  ok   help page for TUNE: all of it shows
+  ok   help page for CABLE: all of it shows
+  ok   help page for CHART: all of it shows
+  ok   help page for SAVED: all of it shows
+  ok   help page for SETTINGS: all of it shows
+  ok   help page for ADV: all of it shows
+  ok   view HELP sel -1 (got HELP sel 0)
+  ok   back from help to Tune, still in Tune Mode
+     SWR at the 60 ohm dip 1.200 (50 ohm) -> 1.250 (75 ohm, expect 1.250)
+  ok   75 ohm: status bar says so, SWR against 75
+  ok   75 ohm gamma maps back to the same impedance
+11c. Busiest status bar
+11d. Holding the jog keeps moving
+  ok   a short press (under 0.4 s) moves once
+     held 1.4 s: 11 steps
+  ok   held 1.4 s: keeps moving (about 8 steps)
+     Tune held 5 s: 273 steps
+  ok   held 5 s in Tune: speeds up (more than 50 steps)
+  ok   Cable Check coax: no repeat (each step is saved)
+11z. A touch held over USB does not block a console command (issue #93)
+  ok   the tap was handled, and the wait for it to lift ended for the command
+  ok   a touch that is still down does nothing more
+  ok   `release`: lifted, nothing else happened
+11y. A panel that reads pressed for good does not freeze the screen (pull request 37)
+  ok   the tap was handled, and the wait gave up
+  ok   the jog still works with the panel stuck
+  ok   the stuck touch does nothing more
+  ok   freed: lifted, nothing else happened
+12. Touch: menu rows and soft keys
+  ok   view ADV sel 0 (got ADV sel 0)
+  ok   view MENU sel 7 (got MENU sel 7)
+  ok   view SETTINGS sel 0 (got SETTINGS sel 0)
+  ok   view MENU sel 8 (got MENU sel 8)
+  ok   DOWN wraps to top
+  ok   UP wraps to bottom
+  ok   tap below the list does nothing
+13. Long-press back from every screen
+  ok   CHECK -> MENU
+  ok   MULTI -> MENU
+  ok   GROUPS -> CHECK
+  ok   BANDS -> GROUPS
+  ok   CAL_SETUP -> MENU
+  ok   CAL_STEP -> CAL_SETUP
+  ok   CAL_DONE -> MENU
+  ok   SETTINGS -> MENU
+  ok   ABOUT -> SETTINGS
+  ok   SAVED -> MENU
+  ok   TUNE -> MENU
+  ok   CHART -> ADV
+  ok   COAXT -> ADV
+  ok   ADV -> MENU
+14. Every screen fits its display list
+  ok   MENU: 75 items, no overflow
+  ok   CHECK: 97 items, no overflow
+  ok   MULTI: 36 items, no overflow
+  ok   GROUPS: 45 items, no overflow
+  ok   BANDS: 60 items, no overflow
+  ok   CAL_SETUP: 48 items, no overflow
+  ok   CAL_STEP: 44 items, no overflow
+  ok   CAL_DONE: 102 items, no overflow
+  ok   SETTINGS: 70 items, no overflow
+  ok   ABOUT: 21 items, no overflow
+  ok   SAVED: 104 items, no overflow
+  ok   TUNE: 80 items, no overflow
+  ok   KEYPAD: 87 items, no overflow
+  ok   CHART: 70 items, no overflow
+  ok   CABLE: 62 items, no overflow
+  ok   HELP: 17 items, no overflow
+  ok   CABLE_TBL: 46 items, no overflow
+  ok   COAXT: 44 items, no overflow
+  ok   ADV: 51 items, no overflow
+  ok   Multi-band Scan, every band rated: 115 items, no overflow
+  ok   Saved Results, 10 rated rows: 109 items, no overflow
+15. Soft keys in every theme
+  ok   check screen fits
+  ok   check screen fits
+  ok   check screen fits
+  ok   check screen fits
+  ok   check screen fits
+16. A calibration that doesn't save says so
+  ok   flash didn't keep it: Not saved
+  ok   saved normally: Calibrated
+17. A band's own calibration is used before the wide one (asked in pull request 37)
+  ok   30m uses the wide HF calibration when it has none of its own
+  ok   after This band only, 30m uses its own calibration
+  ok   the wide calibration is still there
+  ok   20m still uses the wide one
+18. Stock screens (touch calibration, touch test, firmware update, message box): landscape and back
+  ok   turned to landscape
+  ok   back to portrait, full redraw asked
+  ok   after the message box a full redraw is asked, still portrait
+  ok   the classic screens are left alone
+19. The way out is the far right key on every screen: MENU goes to the main menu, BACK one step back (issue 100)
+  ok   Main menu: the far right key is BACK
+  ok   Main menu: BACK leads to U.view == V_CHECK
+  ok   Advanced: the far right key is MENU
+  ok   Advanced: MENU leads to U.view == V_MENU && U.sel == M_ADV
+  ok   Antenna Check: the far right key is MENU
+  ok   Antenna Check: MENU leads to U.view == V_MENU && U.sel == M_CHECK
+  ok   Multi-band Scan: the far right key is MENU
+  ok   Multi-band Scan: MENU leads to U.view == V_MENU && U.sel == M_MULTI
+  ok   Band groups, band in use: the far right key is BACK
+  ok   Band groups, band in use: BACK leads to U.view == V_CHECK
+  ok   Band groups, no band yet: the far right key is MENU
+  ok   Band groups, no band yet: MENU leads to U.view == V_MENU
+  ok   Band list: the far right key is BACK
+  ok   Band list: BACK leads to U.view == V_GROUPS
+  ok   Calibrate: the far right key is MENU
+  ok   Calibrate: MENU leads to U.view == V_MENU && U.sel == M_CAL
+  ok   Calibration step: the far right key is BACK
+  ok   Calibration step: BACK leads to U.view == V_CAL_SETUP
+  ok   Calibrated: the far right key is MENU
+  ok   Calibrated: MENU leads to U.view == V_MENU
+  ok   Settings: the far right key is MENU
+  ok   Settings: MENU leads to U.view == V_MENU && U.sel == M_SETTINGS
+  ok   About: the far right key is BACK
+  ok   About: BACK leads to U.view == V_SETTINGS
+  ok   Saved Results: the far right key is MENU
+  ok   Saved Results: MENU leads to U.view == V_MENU && U.sel == M_SAVED
+  ok   Tune Mode: the far right key is MENU
+  ok   Tune Mode: MENU leads to U.view == V_MENU && U.sel == M_TUNE
+  ok   Frequency keypad: the far right key is BACK
+  ok   Frequency keypad: BACK leads to U.view == V_TUNE
+  ok   Target keypad: the far right key is BACK
+  ok   Target keypad: BACK leads to U.view == V_CHECK
+  ok   Chart from the main menu: the far right key is MENU
+  ok   Chart from the main menu: MENU leads to U.view == V_MENU && U.sel == M_SWR
+  ok   Chart from Advanced: the far right key is BACK
+  ok   Chart from Advanced: BACK leads to U.view == V_ADV && U.sel == A_SMITH
+  ok   Cable Check: the far right key is MENU
+  ok   Cable Check: MENU leads to U.view == V_MENU && U.sel == M_CABLE
+  ok   Cable Check, coax list: the far right key is CANCEL
+  ok   Cable Check, coax list: CANCEL leads to U.view == V_CABLE && !U.cab_pick
+  ok   Cable Check, custom VF: the far right key is CANCEL
+  ok   Cable Check, custom VF: CANCEL leads to U.view == V_CABLE && !U.vf_edit
+  ok   Cable loss table: the far right key is BACK
+  ok   Cable loss table: BACK leads to U.view == V_CABLE
+  ok   Coax Test, length step: the far right key is BACK
+  ok   Coax Test, length step: BACK leads to U.view == V_ADV && U.sel == A_COAXT
+  ok   Coax Test, open step: the far right key is BACK
+  ok   Coax Test, open step: BACK leads to U.view == V_COAXT && U.cx_step == 0
+  ok   Coax Test, result: the far right key is BACK
+  ok   Coax Test, result: BACK leads to U.view == V_ADV && U.sel == A_COAXT
+  ok   Help: the far right key is BACK
+  ok   Help: BACK leads to U.view == V_CHECK
+Coax Test: which sweep reads the open step (found with issue #113)
+  ok   0.6 m of RG-58, far end open, reads right
+  ok   3 m of RG-58, far end open, reads right
+  ok   8 m of RG-58, far end open, reads right
+  ok   9.5 m of RG-58, far end open, reads right
+  ok   11 m of RG-58, far end open, reads right
+  ok   13 m of RG-58, far end open, reads right
+  ok   14.9 m of RG-58, far end open, reads right
+  ok   15.24 m of RG-58, far end open, reads right
+  ok   16.5 m of RG-58, far end open, reads right
+  ok   30 m of RG-58, far end open, reads right
+
+ALL PASSED: 0 failure(s)

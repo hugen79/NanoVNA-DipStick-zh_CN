@@ -14,9 +14,10 @@ manuals go deeper: [H4](doc/DipStick-User-Manual.pdf),
 The files are on the [Releases](../../releases) page. The H4 file gives an H a
 blank screen and the other way round, so check the name before you flash.
 
-## Will it run on my LiteVNA, NanoVNA-F, VNA Air or another model?
+## Will it run on my LiteVNA, VNA Air or another model?
 
-Not yet. Each board needs its own port, and a port needs someone with that
+Not yet, unless it is in the table above. A LiteVNA 64 build is being worked on
+([issue #25](../../issues/25)). Each board needs its own port, and a port needs someone with that
 unit to test it. Look in [Issues](../../issues) for your model: if it is there,
 add a thumbs-up or offer to test; if not, open a feature request.
 
@@ -67,6 +68,16 @@ No. They are kept in the unit's own memory. On an H4 with an SD slot (hardware
 4.3 and later), **Settings → Back up to SD** puts a spare copy on the card, and
 **Restore from SD** brings it back.
 
+## My 2.8" NanoVNA-H says 64 KB in STM32CubeProgrammer. Can I use DipStick Lite?
+
+Several owners have, with `dfu-util` instead of STM32CubeProgrammer
+([issue #89](../../issues/89)). These units report 64 KB but are written and
+run beyond it: the firmware they ship with is already larger than 64 KB.
+Make a backup first, then install with `dfu-util`. The
+[step-by-step guide](INSTALL-Lite.md) walks through it, including getting
+dfu-util on Windows. Reported working on hardware 3.6_MS and on a unit sold as V3.7.
+If yours loses its calibrations at power-off afterwards, please say so on the
+issue.
 ## What is the Generator chip setting, and which one do I pick?
 
 It tells DipStick which oscillator chip your unit has, so it knows how to make
@@ -110,15 +121,14 @@ and with the 50 ohm load about 1.0.
 Run the touch calibration again, and use the stylus or a fingernail for it,
 not a fingertip. These screens sense pressure, and a fingertip presses a wide
 patch, so the unit records a point that is a little off and every tap after
-that is off by the same amount. On the H4 and the F V2 it is under Settings,
+that is off by the same amount. On the H4 it is under Settings,
 Touch calibration. On the 2.8" H it is Settings, Touch cal. On the H4 and the
 H the calibration screen is drawn sideways: tap each cross where it is drawn.
 
 ## Does NanoVNA-Saver still work?
 
 Yes, over USB, as with the stock firmware. On the H4, builds before DT-1.10
-froze when a PC program asked for a sweep: update if yours does. On the F V2
-there is no USB connection to PC programs yet.
+froze when a PC program asked for a sweep: update if yours does.
 
 ## Can it measure my radio's power, or field strength?
 
@@ -174,5 +184,6 @@ and serial numbers.
 ## Can I help?
 
 Yes. Testing pre-releases on your unit is the most useful thing, above all on
-hardware we don't own. Code is welcome too: see
+hardware we don't own. [RELEASING.md](RELEASING.md) has the checks and how to
+report them, including when everything works. Code is welcome too: see
 [CONTRIBUTING.md](CONTRIBUTING.md).

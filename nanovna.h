@@ -109,7 +109,7 @@
 #else
 // DipStick Lite for the 2.8" NanoVNA-H: landscape, the stock LCD code and fonts
 #define __DT_LITE__
-#define DT_LITE_VERSION "Lite 0.15"
+#define DT_LITE_VERSION "Lite 0.16"
 #define __DT_ONLY__
 #endif
 // Experimental Lite build (make TARGET=F072 SMITH=1): SD card support, which Lite's screens never
@@ -117,7 +117,7 @@
 #if defined(__DT_LITE__) && defined(DT_LITE_SMITH)
 #undef __USE_SD_CARD__
 #undef DT_LITE_VERSION
-#define DT_LITE_VERSION "Lite 0.15-smith"
+#define DT_LITE_VERSION "Lite 0.16-smith"
 #endif
 // Add Z normalization feature
 //#define __VNA_Z_RENORMALIZATION__
@@ -1029,12 +1029,16 @@ typedef struct {
   freq_t lo, hi;
   const char *name;
 } dt_band_t;
+#if defined(DT_V2) || defined(__DT_LITE__)
+#define DT_BAND_COUNT     26   // with ADS-B 978 and 1090 (the H4 gets them in DT-1.17)
+#else
 #define DT_BAND_COUNT     24
+#endif
 // Menu groups (index ranges in dt_bands)
 #define DT_BAND_HF_FIRST    0   // 160m .. 10m
 #define DT_BAND_VU_FIRST   10   // 6m, 2m, 1.25m, 70cm, 33cm, 23cm
 #define DT_BAND_LORA_FIRST 16   // LoRa 433 / 868 / 915
-#define DT_BAND_SVC_FIRST  19   // Airband, MURS, Marine, GMRS/FRS, CB
+#define DT_BAND_SVC_FIRST  19   // Airband, MURS, Marine, GMRS/FRS, CB (and ADS-B 978 / 1090 with DT_V2)
 // Antenna Check operating mode: TARGET snaps to the midpoint of that
 // mode's IARU segment for the current band and ITU region.
 enum {
@@ -1624,6 +1628,13 @@ extern uint8_t operation_requested;
  * misclinous
  */
 int plot_printf(char *str, int, const char *fmt, ...);
+#ifdef __DT_LITE__
+// Pass float bits as uint32_t to chvprintf on Cortex-M0 (avoids float->double->float libgcc helpers)
+static inline uint32_t vna_f32_bits(float x) { union { float f; uint32_t u; } u = {x}; return u.u; }
+#define ARG_F(x) vna_f32_bits(x)
+#else
+#define ARG_F(x) (x)
+#endif
 #define PULSE do { palClearPad(GPIOC, GPIOC_LED); palSetPad(GPIOC, GPIOC_LED);} while(0)
 
 #define ARRAY_COUNT(a)    (sizeof(a)/sizeof(*(a)))

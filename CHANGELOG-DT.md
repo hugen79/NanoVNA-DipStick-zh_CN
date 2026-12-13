@@ -1,23 +1,26 @@
-# Dude Tested firmware changelog
-
 > 本中文分支只保留 NanoVNA-H4 与 NanoVNA-H（DipStick Lite）两个机型。
 > 以下历史记录来自上游，提及其它机型的条目仅作沿革参考，相关代码与文档已移除。
 
+# Dude Tested firmware changelog
 
-## DT-1.16 (4" NanoVNA-H4, experimental)
-- **MENU and BACK are always the first key, at the bottom left** (issue #100,
+## DT-1.16 (4" NanoVNA-H4)
+- **MENU and BACK are always the last key, at the bottom right** (issue #100,
   asked for by mikepesh). The key that leaves a screen sat in five different
   places, under two names. It now reads MENU when it goes to the main menu and
-  BACK when it goes one step back, and the main action stays at the bottom
-  right. Lists are BACK or MENU, UP, DOWN, then the action. Antenna Check is
-  MENU, down, BAND, up, SAVE. Tune Mode is MENU, STEP, -, +, FREQ. A chart is
-  MENU, down, up, CHART. Cable Check is MENU, COAX, FT or M, TABLE, MEASURE.
-  Holding the push still goes back, as before.
+  BACK when it goes one step back, and the main action is the key just left
+  of it. Lists are UP, DOWN, the action, then BACK or MENU. Antenna Check is
+  down, BAND, up, SAVE, MENU. Tune Mode is STEP, -, +, FREQ, MENU. A chart is
+  down, up, CHART, MENU. Cable Check is COAX, FT or M, TABLE, MEASURE, MENU.
+  Holding the push still goes back, as before. DipStick Lite 0.15 has the way
+  out at the bottom left; it moves to the right in the next Lite.
+- **Main menu: Advanced is number 8 and Settings is number 9**, so Settings
+  is last.
 - **New: type an exact TARGET in Antenna Check** (issue #68, asked for by
   doodlecomms). Tap the TARGET row for the number pad, type the frequency and
   press kHz or MHz. It can be anywhere in the sweep on screen. RESET puts the
   target back to the MODE's frequency, which is what a tap on TARGET used to
-  do. The jog still nudges it.
+  do. The jog still nudges it. The target's value is drawn in a box, so it
+  reads as something to tap.
 - The rating is drawn as five squares, as on DipStick Lite, in place of the
   stars. What earns each step is unchanged. A star rating is a common way to
   show a score, but RigExpert's analyzers use one too, and out of respect for
@@ -38,7 +41,55 @@
   turn the screen themselves and turn it back. The `msg` box is centred on
   the portrait screen; before, part of it was off the screen. By
   raveofthewaves (pull request #60).
-- Not run on a real H4 yet. DT-1.13 stays the tested version for now.
+- 176 bytes of memory freed in the calibration repair (from Specter242's
+  pull request #37).
+- Known: with a VNA Air bridge, a sweep can fail with an error on the bridge's
+  web page ("Cannot read properties of undefined"), and the bridge may then
+  reconnect. Seen on one H4 and one 2.8" H. On that setup the page reported
+  the bridge's own firmware as out of date and asked for it to be updated.
+  Whether a bridge update clears it is not confirmed yet (issue #56).
+- Known: on Saved Results, some of the data in a row can overlap. It needs
+  better formatting, and that is planned for a later build.
+- Run on a real H4 (hardware 4.3_MS) as test builds before release: flashing,
+  calibration, Antenna Check, the typed target and the Tune Mode number pad,
+  the menus, Multi-band Scan, Saved Results, Cable Check, Coax Test and Touch
+  calibration.
+
+## DipStick Lite 0.16 (2.8" NanoVNA-H, in testing)
+- **MENU and BACK are the last key, at the bottom right**, as on the H4 since
+  DT-1.16 (issue #100, asked for by mikepesh). The main action is the key just
+  left of it.
+- **New: ADS-B 978 and ADS-B 1090** in the band list, with an ADS-B
+  calibration range (940 to 1120 MHz) as the fourth row under Calibrate. From
+  chevybowtie's pull request #104, asked for again by TrashHauler (issue #111).
+- **Cable Check reads short cables better** (issue #113, reported by
+  Jetfixxxer). It measured on the HF sweep only, where a cable of a few feet
+  barely turns the phase. For a short cable it now measures again on the
+  VHF/UHF sweep, when that range is calibrated, and keeps that reading.
+- **Fixed: the unit could hang at power-on or after a reset**, most often seen
+  as `capture` hanging soon after start (issue #80, reported by
+  raveofthewaves). The start-up of the ADC now waits properly. By pid1 (pull
+  request #107).
+- Cable Check's coax choice is saved when you measure or leave the screen, not
+  on every jog step, which saves wear on the flash. By Specter242 (pull
+  request #109).
+- Text drawn at the right edge of the screen is clipped safely. By superLost2
+  (pull request #87).
+- Smaller and faster number printing: numbers are no longer converted to
+  double precision on the way to the screen or the USB port, which frees about
+  1.5 KB. A new automatic check makes sure every number printed in Lite goes
+  the new way. By raveofthewaves (pull request #88).
+- **Long lists say when there is more.** MORE BELOW and MORE ABOVE show under
+  a list that goes past the screen. On the Smith chart build Settings is the
+  ninth row of the main menu, and nothing showed it was there (issue #118,
+  reported by AlainTH).
+- **Fixed: Coax Test read some cables wrong.** 30 to 45 ft of cable read "Too
+  long", about 49 ft read as a shorted far end, and a real short around 40 ft
+  down read "Too long". Coax Test now only uses the VHF/UHF sweep for cables
+  under 5 m.
+- Cable Check: "Far end loaded" now adds that a very long or lossy cable reads
+  the same way.
+- About says "Community built by Dude Tested and Friends".
 
 ## DipStick Lite 0.15 (2.8" NanoVNA-H)
 - **The first full release of Lite, in two files. Install one or the other:**
@@ -106,14 +157,45 @@
   load, HF Overview and its CHECK key, the number pad, Touch cal and the Smith
   chart. Not run on a unit in this version: Cable Check and Coax Test.
 
+## DipStick for the original NanoVNA-F, V0.1 (experimental)
+- A first DipStick build for the original NanoVNA-F (BH5HNU / Deepelec, hardware 2.3 and
+  3.1): the same screens as the F V2 build, 50 kHz to 1.3 GHz.
+- The hardware check file ran on three owners' units first (issue #52): clock, processor,
+  screen, keys, pressure touch and both signal chips all answered.
+- The measuring code uses the maker's published Si5351 and codec drivers (flyoob/NanoVNA-F,
+  GPL v3, by BH5HNU) and follows the stock sweep step for step. It has run against a test
+  signal on a PC, not on a unit.
+- Known gaps: the battery gauge may read wrong, no USB link to PC programs, hardware 2.2 and
+  3.2 untried.
+- The F V2 and F V3 files build byte for byte as before.
+
+## DipStick for the NanoVNA-F V2, V0.17 (experimental)
+- **New: ADS-B 978 and ADS-B 1090 in Antenna Check**, under Other services
+  (from chevybowtie's pull request #104). The F V2 needs no new calibration
+  for them: 978 MHz is inside the LoRa / 33cm range and 1090 MHz inside the
+  1 to 3 GHz range. The sweeps are 958 to 998 MHz and 1070 to 1110 MHz. Coax
+  loses a lot up there, so an antenna on a long thin lead reads better than
+  it really is.
+- The H4 and DipStick Lite do not have these two bands yet. On those units
+  the pull request also adds a calibration range and moves a calibration
+  slot, which needs its own testing.
+- Everything else is V0.16, which ran on a real Rev.D unit. The two ADS-B
+  bands pass the simulator and have not run on a unit yet.
+
 ## DipStick for the NanoVNA-F V2, V0.16 (experimental)
-- **MENU and BACK are always the first key, at the bottom left** (issue #100,
+- **MENU and BACK are always the last key, at the bottom right** (issue #100,
   asked for by mikepesh), as in DT-1.16 on the H4. It reads MENU when it goes
   to the main menu and BACK when it goes one step back, and the main action
-  stays at the bottom right. Holding the middle key still goes back.
+  is the key just left of it. Holding the middle key still goes back.
+- Main menu: Advanced is number 8 and Settings is number 9.
+- **The picture fills the screen.** The layout is 798 of the panel's 800
+  lines, where it was 720 with a dark band above and below. The keys along
+  the bottom are 64 lines tall against 36, so they are easier to hit, and
+  lists, notes and help pages have 24 more lines.
 - **New: type an exact TARGET in Antenna Check** (issue #68, asked for by
-  doodlecomms). Tap the TARGET row for the number pad, type the frequency and
-  press kHz or MHz. RESET puts the target back to the MODE's frequency.
+  doodlecomms). Tap the boxed TARGET value for the number pad, type the
+  frequency and press kHz or MHz. RESET puts the target back to the MODE's
+  frequency.
 - The rating is drawn as five squares, as on DipStick Lite, in place of the
   stars. What earns each step is unchanged. A star rating is a common way to
   show a score, but RigExpert's analyzers use one too, and out of respect for
@@ -139,7 +221,11 @@
 - **Fixed: a touch that never lifts could freeze DipStick.** The wait for the
   finger to lift now gives up after 2 seconds, and a touch that is still down
   does not repeat the tap. From Specter242's pull request #37.
-- Not run on hardware yet.
+- Run on a real Rev.D unit with the `004000` screen before release, as a test
+  build from the same source: the full-height picture, touch on the keys,
+  lists and the number pad, calibration, Antenna Check and the typed target.
+  The Rev.C file and other screens have not been run on a unit in this
+  version.
 
 ## DT-1.15 (4" NanoVNA-H4, experimental)
 - **The SWR Chart is back on the main menu**, after Tune Mode. The main menu
@@ -282,6 +368,11 @@
   name. **V0.2 itself has not run on a real unit yet.**
 - The picture is 480 x 720 on a 480 x 800 panel, so about 5 mm at the top and
   at the bottom stays dark. That is by design, as on the F V2.
+
+## DipStick Lite text clipping regression check (contribution)
+
+- Add simulator coverage for text placed exactly at the right edge, where
+  clipping must return safely when no drawable area remains.
 
 ## DT-1.13 (4" NanoVNA-H4, experimental)
 

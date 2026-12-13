@@ -84,8 +84,9 @@ static const l_calrange_t l_cal_ranges[] = {
   {"HF 全段",       1500000,   31000000, 0},
   {"VHF/UHF",     45000000,  475000000, 1},
   {"LoRa/33cm",  800000000, 1000000000, 2},
+  {"ADS-B",      940000000, 1120000000, 3},   // 978 and 1090 (chevybowtie, pull request #104)
 };
-#define L_CAL_PRESETS 3
+#define L_CAL_PRESETS 4
 static const uint8_t l_cal_type[3] = {CAL_OPEN, CAL_SHORT, CAL_LOAD};
 static const char *const l_cal_part[3] = {"打开", "短路", "负载"};
 
@@ -104,7 +105,7 @@ static struct {
   uint8_t mode, dfu_armed;
   uint8_t view, sel, top;
   uint8_t cal_range, cal_step, cal_warn, cal_bad;
-  uint8_t tune_step, cab_done, about_taps, hf_ok;
+  uint8_t tune_step, cab_done, saved_coax, about_taps, hf_ok;
   // Coax Test: step 0 length, 1 open, 2 short, 3 results
   uint8_t cx_step, cx_lstep, cx_err;
   int16_t cx_len10;                      // real length in tenths of a foot or metre, 0 = not given
@@ -221,7 +222,9 @@ DT_HOT static int l_text(int x, int y, int align, int size, pixel_t fg, pixel_t 
   if (align == 1) x -= w / 2; else if (align == 2) x -= w;
   if (w <= 0) return 0;
   if (x < 0) x = 0;
+  if (x >= L_W) return 0;
   if (x + w > L_W) w = L_W - x;
+  if (w <= 0 || w > SPI_BUFFER_SIZE) return 0;
   // 16 shades from the background to the text colour (kept for the last pair:
   // most text on a screen shares its colours)
   static pixel_t ramp[16], r_fg = 1, r_bg = 1;
@@ -342,7 +345,11 @@ static void l_textf(int x, int y, int align, int size, pixel_t fg, pixel_t bg, i
   if (tx + w < x0 + fw) l_fill(tx + w, y, x0 + fw - tx - w, h, bg);
 }
 
-static void l_fmt_mhz(char *b, int n, freq_t f) { plot_printf(b, n, "%.3f MHz", (float)f / 1e6f); }
+#ifndef ARG_F
+#define ARG_F(x) (x)
+#endif
+
+static void l_fmt_mhz(char *b, int n, freq_t f) { plot_printf(b, n, "%.3f MHz", ARG_F((float)f / 1e6f)); }
 
 // Battery, at the right end of the title bar: percent from the cell voltage, on the
 // same scale as the H4 build (3.2 V = 0 %, 4.1 V = 100 %), white on red at 10 % or
@@ -396,11 +403,14 @@ static void l_keys5(const char *a, const char *b, const char *c, const char *d, 
   if (l_live) return;
   int w = L_W / 4;
   l_fill(0, L_KEYS_Y, L_W, L_KEYS_H, C_BG);
-  for (int i = 0; i < 4; i++) {
+  // The way out (a) is drawn last, at the bottom right, as on the H4 from DT-1.16; the main
+  // action (d) sits just left of it. Callers still list the way out first and the main action last.
+  for (int pos = 0; pos < 4; pos++) {
+    int i = (pos + 1) & 3;
     if (!k[i]) continue;
     bool acc = main && i == 3;
-    l_fill(i * w + 2, L_KEYS_Y + 3, w - 4, L_KEYS_H - 5, acc ? C_ACCENT : C_KEY);
-    l_text(i * w + w / 2, L_KEYS_Y + (L_KEYS_H - 10) / 2, 1, 1, acc ? C_BG : C_TEXT, acc ? C_ACCENT : C_KEY, k[i]);
+    l_fill(pos * w + 2, L_KEYS_Y + 3, w - 4, L_KEYS_H - 5, acc ? C_ACCENT : C_KEY);
+    l_text(pos * w + w / 2, L_KEYS_Y + (L_KEYS_H - 10) / 2, 1, 1, acc ? C_BG : C_TEXT, acc ? C_ACCENT : C_KEY, k[i]);
   }
 }
 #define l_keys(a, b, c, d)       l_keys5(a, b, c, d, true)
@@ -660,15 +670,34 @@ static void l_cal_measure(void) {
 //------------------------------------------------------------------------------
 // Cable Check: length and far end, from the HF (or VHF) calibration sweep
 //------------------------------------------------------------------------------
+// Keep jog and touch steps in RAM until measurement or exit.
+static void l_save_coax(void) {
+  if (L_CFG_COAX != L.saved_coax) {
+    config_save();
+    L.saved_coax = L_CFG_COAX;
+  }
+}
+
 static void l_cable_measure(void) {
+  l_save_coax();
   l_busy();
-  int s = dt_cal_slot_for(3000000, 28000000);
-  if (s < 0) s = dt_cal_slot_for(50000000, 200000000);
+  int s = dt_cal_slot_for(3000000, 28000000), sb = dt_cal_slot_for(50000000, 200000000);
+  if (s < 0) { s = sb; sb = -1; }
   L.cab.flags = 0;
   if (s >= 0) {
     load_properties(s);
     dt_sweep_now(cal_frequency0, cal_frequency1, SWEEP_POINTS_MAX);
     dt_cable_analyze(&L.cab, cal_frequency0, cal_frequency1);
+    // Short cables (issue #113): the HF sweep turns the phase too little to read a
+    // few feet, so measure again on the VHF/UHF sweep and keep that if it is clean
+    if (sb >= 0 && (L.cab.flags & (DT_CABLE_VALID | DT_CABLE_ALIAS | DT_CABLE_LOADED)) == DT_CABLE_VALID &&
+        299792458.0f * 0.66f * L.cab.delay / 2 < 5.0f) {
+      dt_cable_t hf = L.cab;
+      load_properties(sb);
+      dt_sweep_now(cal_frequency0, cal_frequency1, SWEEP_POINTS_MAX);
+      dt_cable_analyze(&L.cab, cal_frequency0, cal_frequency1);
+      if ((L.cab.flags & (DT_CABLE_VALID | DT_CABLE_ALIAS)) != DT_CABLE_VALID) L.cab = hf;
+    }
   }
   L.cab_done = 1;
   if (dt_band >= 0) dt_select_band(dt_band);
@@ -735,7 +764,12 @@ static void l_list(const char *title, int n, const char *(*label)(int), const ch
     if (value) { const char *v = value(i); if (v) l_text(L_W - 8, y + 10, 2, 1, C_MUTED, bg, v); }
   }
   // the strip between the last row and the keys: clear what the last screen left there
-  l_fill(0, L_BAR_H + L_ROWS * L_ROW_H, L_W, L_KEYS_Y - L_BAR_H - L_ROWS * L_ROW_H, C_BG);
+  int sy = L_BAR_H + L_ROWS * L_ROW_H;
+  l_fill(0, sy, L_W, L_KEYS_Y - sy, C_BG);
+  // ...and say so when the list goes on past the screen (issue #118: on the Smith build
+  // Settings is the ninth row, and nothing showed there was one)
+  if (L.top > 0)          l_text(12, sy + 6, 0, 1, C_MUTED, C_BG, "上面还有");
+  if (L.top + L_ROWS < n) l_text(L_W - 8, sy + 6, 2, 1, C_ACCENT, C_BG, "下面还有");
 }
 
 static const char *l_menu_label(int i) { return l_menu[i]; }
@@ -755,7 +789,7 @@ static const char *l_menu_value(int i) {
 static const char *l_set_label(int i) { return l_menu[LM_GEN + i]; }
 static const char *l_set_value(int i) { return l_menu_value(LM_GEN + i); }
 static const char *l_cal_value(int i) {
-  static const char *const span[L_CAL_PRESETS] = {"1.5-31 MHz", "45-475 MHz", "800-1000"};
+  static const char *const span[L_CAL_PRESETS] = {"1.5-31 MHz", "45-475 MHz", "800-1000", "940-1120"};
   return span[i];
 }
 static const char *l_band_label(int i) { return dt_bands[i].name; }
@@ -817,7 +851,7 @@ static void l_check_screen(void) {
     l_text(8, 26, 0, 4, C_BAD, C_BG, "未接负载");
     l_text(8, 70, 0, 1, C_MUTED, C_BG, "检查同轴线和接头。");
   } else {
-    if (t_swr < 10.0f) plot_printf(b, sizeof b, "%.2f", t_swr); else strcpy(b, "过高");
+    if (t_swr < 10.0f) plot_printf(b, sizeof b, "%.2f", ARG_F(t_swr)); else strcpy(b, "过高");
     pixel_t c = l_swr_color(t_swr);
     l_textf(8, 26, 0, 5, c, C_BG, 166, b);
     l_textf(L_W - 8, 28, 2, 2, c, C_BG, 64, t_swr <= 1.5f ? "良好" : t_swr <= 2.0f ? "尚可" : "过高");
@@ -827,9 +861,9 @@ static void l_check_screen(void) {
   int y = 88;
   if (!l_live) l_hline(y - 4, C_LINE);
   if (ok) {
-    plot_printf(b, sizeof b, "%.2f @ %.3f", L.res.swr, (float)L.res.f_dip / 1e6f);
+    plot_printf(b, sizeof b, "%.2f @ %.3f", ARG_F(L.res.swr), ARG_F((float)L.res.f_dip / 1e6f));
     l_row(y, "最低驻波比", b, C_TEXT); y += 14;
-    plot_printf(b, sizeof b, "%.1f %c j%.1f", t_r, t_x < 0 ? '-' : '+', t_x < 0 ? -t_x : t_x);
+    plot_printf(b, sizeof b, "%.1f %c j%.1f", ARG_F(t_r), t_x < 0 ? '-' : '+', ARG_F(t_x < 0 ? -t_x : t_x));
     l_row(y, "目标点阻抗", b, C_TEXT); y += 14;
   } else y += 28;
   l_fmt_mhz(b, sizeof b, target);
@@ -877,11 +911,11 @@ static void l_tune_screen(void) {
   l_title("调谐模式", NULL);
   if (!l_live) l_fill(0, L_BAR_H, L_W, L_KEYS_Y - L_BAR_H, C_BG);
   if (L.tune_swr > 0 && L.tune_swr < 10.0f) {
-    plot_printf(b, sizeof b, "%.2f", L.tune_swr);
+    plot_printf(b, sizeof b, "%.2f", ARG_F(L.tune_swr));
     l_textf(8, 26, 0, 5, l_swr_color(L.tune_swr), C_BG, 166, b);
   } else l_textf(8, 26, 0, 5, C_BAD, C_BG, 166, "过高");
   b[0] = 0;
-  if (L.tune_best > 0) plot_printf(b, sizeof b, "最佳 %.2f", L.tune_best);
+  if (L.tune_best > 0) plot_printf(b, sizeof b, "最佳 %.2f", ARG_F(L.tune_best));
   l_textf(L_W - 8, 32, 2, 1, C_MUTED, C_BG, 70, b);
   int y = 88;
   if (!l_live) l_hline(y - 4, C_LINE);
@@ -890,7 +924,7 @@ static void l_tune_screen(void) {
   l_textf(8, y + 14, 0, 2, C_ACCENT, C_BG, L_W - 16, b); y += 44;
   plot_printf(b, sizeof b, "%u kHz", (unsigned)(l_tune_steps[L.tune_step] / 1000));
   l_row(y, "步进", b, C_TEXT); y += 14;
-  plot_printf(b, sizeof b, "%.1f %c j%.1f", L.tune_r, L.tune_x < 0 ? '-' : '+', L.tune_x < 0 ? -L.tune_x : L.tune_x);
+  plot_printf(b, sizeof b, "%.1f %c j%.1f", ARG_F(L.tune_r), L.tune_x < 0 ? '-' : '+', ARG_F(L.tune_x < 0 ? -L.tune_x : L.tune_x));
   l_row(y, "阻抗", b, C_TEXT);
   // Meter: 1 to 3, green to 1.5, yellow to 2
   int mx = 8, my = 200, mw = L_W - 16, mh = 24;
@@ -931,9 +965,9 @@ static void l_chart_screen(void) {
   if (L.have && n > 1) {
     l_curve(gx, gy, gw, gh, 4.0f, grid, gcol, 4, gx + L.marker * (gw - 2) / (n - 1));
     float v = dt_swr_point(L.marker);
-    plot_printf(b, sizeof b, "%.3f MHz", (float)getFrequency(L.marker) / 1e6f);
+    plot_printf(b, sizeof b, "%.3f MHz", ARG_F((float)getFrequency(L.marker) / 1e6f));
     l_textf(8, L_BAR_H + 6, 0, 1, C_TEXT, C_BG, 100, b);
-    if (v < 10.0f) plot_printf(b, sizeof b, "驻波比 %.2f", v); else strcpy(b, "驻波比过高");
+    if (v < 10.0f) plot_printf(b, sizeof b, "驻波比 %.2f", ARG_F(v)); else strcpy(b, "驻波比过高");
     l_textf(L_W - 8, L_BAR_H + 4, 2, 2, v < 10.0f ? l_swr_color(v) : C_BAD, C_BG, 120, b);
   } else for (int k = 0; k < 4; k++) l_fill(gx, grid[k], gw, 1, gcol[k]);
   l_keys("菜单", "频段-", "频段+", "频段");
@@ -1048,13 +1082,13 @@ static void l_smith_screen(void) {
     l_fill(L_SM_X0 + l_sm_old[L.marker][0] - 2, L_SM_Y0 + l_sm_old[L.marker][1] - 2, 5, 5, C_TEXT);  // the marker
     float re = measured[0][L.marker][0], im = measured[0][L.marker][1];
     float d = (1.0f - re) * (1.0f - re) + im * im, v = dt_swr_point(L.marker);
-    plot_printf(b, sizeof b, "%.3f MHz", (float)getFrequency(L.marker) / 1e6f);
+    plot_printf(b, sizeof b, "%.3f MHz", ARG_F((float)getFrequency(L.marker) / 1e6f));
     l_textf(8, L_BAR_H + 6, 0, 1, C_TEXT, C_BG, 100, b);
-    if (v < 10.0f) plot_printf(b, sizeof b, "驻波比 %.2f", v); else strcpy(b, "驻波比过高");
+    if (v < 10.0f) plot_printf(b, sizeof b, "驻波比 %.2f", ARG_F(v)); else strcpy(b, "驻波比过高");
     l_textf(L_W - 8, L_BAR_H + 4, 2, 2, v < 10.0f ? l_swr_color(v) : C_BAD, C_BG, 120, b);
     if (d > 1e-6f) {
       float r = 50.0f * (1.0f - re * re - im * im) / d, x = 100.0f * im / d;
-      plot_printf(b, sizeof b, "%.1f %c j%.1f ohm", r, x < 0 ? '-' : '+', x < 0 ? -x : x);
+      plot_printf(b, sizeof b, "%.1f %c j%.1f ohm", ARG_F(r), x < 0 ? '-' : '+', ARG_F(x < 0 ? -x : x));
       l_textf(8, L_BAR_H + 26, 0, 1, C_TEXT, C_BG, 140, b);
       l_textf(L_W - 8, L_BAR_H + 26, 2, 1, C_MUTED, C_BG, 80, x < 0 ? "容性" : "感性");
     } else {                                                                 // a perfect open: no impedance to show
@@ -1102,16 +1136,16 @@ static void l_hf_screen(void) {
   if (!L.have || n < 2) { for (int k = 0; k < 4; k++) l_fill(gx, grid[k], gw, 1, gcol[k]); l_keys("菜单", NULL, NULL, "检测"); return; }
   l_curve(gx, gy, gw, gh, 4.0f, grid, gcol, 4, gx + L.marker * (gw - 2) / (n - 1));
   float v = dt_swr_point(L.marker);
-  plot_printf(b, sizeof b, "%.3f MHz", (float)getFrequency(L.marker) / 1e6f);
+  plot_printf(b, sizeof b, "%.3f MHz", ARG_F((float)getFrequency(L.marker) / 1e6f));
   l_textf(8, L_BAR_H + 6, 0, 1, C_TEXT, C_BG, 100, b);
-  if (v < 10.0f) plot_printf(b, sizeof b, "驻波比 %.2f", v); else strcpy(b, "驻波比过高");
+    if (v < 10.0f) plot_printf(b, sizeof b, "驻波比 %.2f", ARG_F(v)); else strcpy(b, "驻波比过高");
   l_textf(L_W - 8, L_BAR_H + 4, 2, 2, v < 10.0f ? l_swr_color(v) : C_BAD, C_BG, 120, b);
   // Best SWR in each band, two columns of five
   for (int k = 0; k < L_HF_BANDS; k++) {
     int x = k < 5 ? 8 : 124, y = 198 + (k % 5) * 16;
     float s = l_hf_best(k);
     l_text(x, y, 0, 1, C_MUTED, C_BG, dt_bands[k].name);   // every time: the first full redraw has no sweep yet
-    if (s < 10.0f) plot_printf(b, sizeof b, "%.1f", s); else strcpy(b, "过高");
+    if (s < 10.0f) plot_printf(b, sizeof b, "%.1f", ARG_F(s)); else strcpy(b, "过高");
     l_textf(x + 104, y, 2, 1, s < 10.0f ? l_swr_color(s) : C_BAD, C_BG, 50, b);
   }
   l_keys("菜单", NULL, NULL, "检测");
@@ -1130,10 +1164,10 @@ static void l_cable_screen(void) {
     l_text(8, 58, 0, 1, C_MUTED, C_BG, (L.cab.flags & DT_CABLE_ALIAS) ? "过长，无法测量。" : "请先校准 HF 范围。");
   } else if (L.cab.flags & DT_CABLE_LOADED) {
     l_text(8, 30, 0, 2, C_WARN, C_BG, "末端接有负载");
-    l_text(8, 58, 0, 1, C_MUTED, C_BG, "请取下天线或负载。");
+    l_lines(8, 58, 1, C_MUTED, 12, "请取下天线或负载。\n线太长或损耗太大\n也会这样显示。");
   } else {
     float len = 299792458.0f * l_coax[ci].vf * L.cab.delay / 2;
-    plot_printf(b, sizeof b, feet ? "%.1f" : "%.2f", feet ? len * 3.28084f : len);
+    plot_printf(b, sizeof b, feet ? "%.1f" : "%.2f", ARG_F(feet ? len * 3.28084f : len));
     int w = l_text(8, 26, 0, 5, C_TEXT, C_BG, b);
     l_text(14 + w, 56, 0, 2, C_TEXT, C_BG, feet ? "英尺" : "m");
     bool sh = L.cab.flags & DT_CABLE_SHORT;
@@ -1144,7 +1178,7 @@ static void l_cable_screen(void) {
   }
   int y = 150;
   l_hline(y - 6, C_LINE);
-  plot_printf(b, sizeof b, "%s  VF %.2f", l_coax[ci].name, l_coax[ci].vf);
+  plot_printf(b, sizeof b, "%s  VF %.2f", l_coax[ci].name, ARG_F(l_coax[ci].vf));
   l_row(y, "同轴(旋钮)", b, C_ACCENT);
   l_text(8, y + 18, 0, 1, C_MUTED, C_BG, "长度按同轴线速度因子计算。");
   l_keys("菜单", "同轴线", feet ? "M" : "英尺", "测量");
@@ -1193,7 +1227,7 @@ static void l_coax_screen(void) {
   // Results
   l_text(8, 28, 0, 1, C_MUTED, C_BG, "阻抗（Z0）");
   if (L.cx_z0 > 0) {
-    plot_printf(b, sizeof b, L.cx_z0 < 100 ? "%.1f" : "%.0f", L.cx_z0);
+    plot_printf(b, sizeof b, L.cx_z0 < 100 ? "%.1f" : "%.0f", ARG_F(L.cx_z0));
     int w = l_text(8, 44, 0, 5, C_TEXT, C_BG, b);
     l_text(14 + w, 74, 0, 2, C_TEXT, C_BG, "ohm");
   } else {
@@ -1205,7 +1239,7 @@ static void l_coax_screen(void) {
   float len = l_cx_len_m();
   if (len > 0 && L.cx.delay > 0) {
     float vf = 2.0f * len / (299792458.0f * L.cx.delay);
-    plot_printf(b, sizeof b, "%.2f", vf);
+    plot_printf(b, sizeof b, "%.2f", ARG_F(vf));
     l_row(y, "速度因子", b, vf < 0.3f || vf > 1.0f ? C_WARN : C_ACCENT); y += 16;
     plot_printf(b, sizeof b, "%d.%d %s", L.cx_len10 / 10, L.cx_len10 % 10, u);
     l_row(y, "线缆长度", b, C_TEXT); y += 16;
@@ -1265,9 +1299,11 @@ static void l_about_screen(void) {
   l_fill(0, L_BAR_H, L_W, L_KEYS_Y - L_BAR_H, C_BG);
   l_text(8, 28, 0, 3, C_ACCENT, C_BG, "DipStick");
   l_text(8, 62, 0, 2, C_ACCENT, C_BG, "精简版");
-  l_text(8, 88, 0, 1, C_TEXT, C_BG, "Dude Tested 制作  " DT_LITE_VERSION);
-  l_lines(8, 110, 1, C_MUTED, 12, "免费开源（GPL）。\n由 DiSlord 基于 NanoVNA-D 开发，\n源自 edy555 的 NanoVNA。");
-  l_lines(8, 156, 1, C_MUTED, 12, "github.com/HamRadioDude/\nNanoVNA-DipStick");
+  l_text(L_W - 8, 68, 2, 1, C_TEXT, C_BG, DT_LITE_VERSION);
+  l_text(8, 86, 0, 1, C_ACCENT, C_BG, "社区共建");
+  l_text(8, 99, 0, 1, C_TEXT, C_BG, "由 Dude Tested 和朋友们制作");
+  l_lines(8, 118, 1, C_MUTED, 12, "免费开源（GPL）。\n由 DiSlord 基于 NanoVNA-D 开发，\n源自 edy555 的 NanoVNA。");
+  l_lines(8, 160, 1, C_MUTED, 12, "github.com/HamRadioDude/\nNanoVNA-DipStick");
   if (L.about_taps >= 5) {
     l_fill(12, 196, L_W - 24, 40, C_ACCENT);
     l_text(L_W / 2, 206, 1, 2, C_BG, C_ACCENT, "DUDE 认证");
@@ -1339,8 +1375,9 @@ static void l_back(void) {
       l_go(LV_MENU, LM_COAX); break;
     case LV_SETTINGS: l_go(LV_MENU, LM_SET); break;
     case LV_ABOUT: l_go(LV_SETTINGS, LM_ABOUT - LM_GEN); break;
-    case LV_BANDS: case LV_CHECK: case LV_CHART: case LV_SMITH: case LV_CABLE: case LV_CAL_SETUP: case LV_CAL_DONE:
-      l_go(LV_MENU, L.view == LV_CHECK ? LM_CHECK : L.view == LV_CHART ? LM_CHART : L.view == LV_SMITH ? LM_SMITH : L.view == LV_CABLE ? LM_CABLE :
+    case LV_CABLE: l_save_coax(); l_go(LV_MENU, LM_CABLE); break;
+    case LV_BANDS: case LV_CHECK: case LV_CHART: case LV_SMITH: case LV_CAL_SETUP: case LV_CAL_DONE:
+      l_go(LV_MENU, L.view == LV_CHECK ? LM_CHECK : L.view == LV_CHART ? LM_CHART : L.view == LV_SMITH ? LM_SMITH :
                     L.view == LV_BANDS ? LM_CHECK : LM_CAL);
       break;
     default: break;
@@ -1367,7 +1404,7 @@ static void l_select(void) {
         case LM_SMITH: if (dt_band < 0) { l_go(LV_BANDS, 5); break; } l_open_band(dt_band); l_go(LV_SMITH, 0); break;
 #endif
         case LM_HF:    l_hf_open(); break;
-        case LM_CABLE: L.cab_done = 0; l_go(LV_CABLE, 0); break;
+        case LM_CABLE: L.saved_coax = L_CFG_COAX; L.cab_done = 0; l_go(LV_CABLE, 0); break;
         case LM_COAX:  L.cx_step = 0; L.cx_err = 0; if (!L.cx_lstep) L.cx_lstep = 1; l_go(LV_COAX, 0); break;
         case LM_CAL:   l_go(LV_CAL_SETUP, 0); break;
         case LM_SET:   l_go(LV_SETTINGS, 0); break;
@@ -1437,7 +1474,7 @@ static void l_move(int dir) {
       if (f != L.tune_f) { L.tune_f = f; l_tune_apply(); }
       break;
     }
-    case LV_CABLE: L_CFG_COAX = (L_CFG_COAX + L_COAX_COUNT + dir) % L_COAX_COUNT; config_save(); L.dirty = true; break;
+    case LV_CABLE: L_CFG_COAX = (L_CFG_COAX + L_COAX_COUNT + dir) % L_COAX_COUNT; L.dirty = true; break;
     case LV_COAX:
       if (L.cx_step == 0) {
         int v = L.cx_len10 + dir * l_cx_steps[L.cx_lstep];
@@ -1488,7 +1525,7 @@ static void l_key(int k) {
     case LV_CABLE:                                  // MENU, COAX, M or FT, MEASURE
       if (k == 0) l_back();
       if (k == 1) l_move(1);
-      if (k == 2) { L_CFG_FLAGS ^= L_FLAG_METRES; config_save(); L.dirty = true; }
+      if (k == 2) { L_CFG_FLAGS ^= L_FLAG_METRES; config_save(); L.saved_coax = L_CFG_COAX; L.dirty = true; }
       if (k == 3) l_cable_measure();
       break;
     case LV_COAX:
@@ -1537,7 +1574,7 @@ static void l_key(int k) {
 }
 
 static void l_touch(int x, int y) {
-  if (y >= L_KEYS_Y) { l_key(x * 4 / L_W); return; }
+  if (y >= L_KEYS_Y) { l_key((x * 4 / L_W + 1) & 3); return; }   // screen position to key (see l_keys5)
   int n = l_list_len();
   if (n && y >= L_BAR_H) {
     // only the rows on screen: under the last one, above the keys, is not a row
@@ -1567,8 +1604,7 @@ static void l_touch(int x, int y) {
 // Jog held left or right: keep moving until it is let go, as on the H4 (dt_jog_hold).
 // Starts after 0.4 s, then about 8 steps a second, faster after 2 s and again after
 // 4 s. The screen updates every step; sweeps wait until the jog is released.
-// Not where each step is saved to flash: band steps in Antenna Check, the coax in
-// Cable Check.
+// Keep band and coax selection at one step per press.
 #define L_HOLD_DELAY MS2ST(400)
 static void l_jog_hold(int d) {
   if (L.view == LV_CHECK || L.view == LV_CABLE) return;
