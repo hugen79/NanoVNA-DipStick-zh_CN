@@ -11,11 +11,16 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
 jobs:
   build:
     runs-on: ubuntu-24.04
+    timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Install the ARM toolchain
         run: sudo apt-get update && sudo apt-get install -y gcc-arm-none-eabi
@@ -58,14 +63,19 @@ jobs:
 
       - name: Run the calibration storage tests (H and H4 flash layouts)
         working-directory: tools/sim
+        env:
+          ASAN_OPTIONS: detect_leaks=0
         run: |
-          gcc -O1 -w -Istub -I../.. -I../../vna_modules -o storage_test storage_test.c -lm
-          gcc -O1 -w -DNANOVNA_F303 -Istub -I../.. -I../../vna_modules -o storage_test_h4 storage_test.c -lm
+          gcc -O1 -g -w -fsanitize=address,undefined -fno-sanitize-recover=undefined -Istub -I../.. -I../../vna_modules -o storage_test storage_test.c -lm
+          gcc -O1 -g -w -fsanitize=address,undefined -fno-sanitize-recover=undefined -DNANOVNA_F303 -Istub -I../.. -I../../vna_modules -o storage_test_h4 storage_test.c -lm
           ./storage_test
           ./storage_test_h4
 
       - name: Host unit tests (DSP, printf, analyzer) and ARG_F check
         run: tools/host_tests.sh
+
+      - name: Python syntax check
+        run: python3 -m py_compile python/*.py tools/*.py
 
       - name: Build DipStick Lite (NanoVNA-H)
         run: |
@@ -82,7 +92,7 @@ jobs:
         run: make -j"$(nproc)" TARGET=F072 DT_DEBUG=1 BUILDDIR=build_dbg
 
       - name: Keep the firmware and screenshots
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: firmware-and-screens
           path: |
