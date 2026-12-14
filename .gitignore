@@ -13,5 +13,6 @@ TAGS
 # Chinese manuals: screenshots and the generated PDFs are kept, the subset font is not
 !doc/cn/images/*.png
 doc/cn/manual-font.ttf
+doc/cn/NotoSansSC-Regular.otf
 
 dist/

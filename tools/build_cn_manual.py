@@ -16,7 +16,20 @@ from fontTools.varLib.instancer import instantiateVariableFont
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 IMG = os.path.join(ROOT, 'doc', 'cn', 'images')
 OUT = os.path.join(ROOT, 'doc')
-FONT_SRC = os.environ.get('CN_FONT', r'C:\Windows\Fonts\NotoSansSC-VF.ttf')
+def _default_font():
+    """First usable Noto Sans SC source: CN_FONT, then the Windows font, then the
+    Linux Noto CJK (the SC face is extracted from the .ttc collection)."""
+    cands = [os.environ.get('CN_FONT'),
+             r'C:\Windows\Fonts\NotoSansSC-VF.ttf',
+             os.path.join(ROOT, 'doc', 'cn', 'NotoSansSC-Regular.otf'),
+             '/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc']
+    for c in cands:
+        if c and os.path.exists(c):
+            return c
+    return cands[1]
+
+
+FONT_SRC = _default_font()
 FONT_SUB = os.path.join(ROOT, 'doc', 'cn', 'manual-font.ttf')
 
 W, H = 595, 842                 # A4, points
@@ -27,8 +40,63 @@ INK = (0.10, 0.10, 0.10)
 MUTED = (0.42, 0.42, 0.42)
 
 
+def to_truetype(font):
+    """PyMuPDF embeds a CFF subset with the original CID keys, so the glyph ids
+    no longer match and Chinese text renders as the wrong glyphs. Converting the
+    outlines to a plain TrueType `glyf` table fixes that (and the file is smaller)."""
+    if 'glyf' in font:
+        return font
+    from fontTools.pens.cu2quPen import Cu2QuPen
+    from fontTools.pens.ttGlyphPen import TTGlyphPen
+    from fontTools.ttLib import newTable
+    glyphs = font.getGlyphSet()
+    glyf = newTable('glyf')
+    glyf.glyphOrder = font.getGlyphOrder()
+    glyf.glyphs = {}
+    for name in glyf.glyphOrder:
+        pen = TTGlyphPen(glyphs)
+        glyphs[name].draw(Cu2QuPen(pen, 2.0, reverse_direction=True))
+        glyf[name] = pen.glyph()
+    font['glyf'] = glyf
+    font['loca'] = newTable('loca')
+    for tag in ('CFF ', 'CFF2', 'VORG'):
+        if tag in font:
+            del font[tag]
+    font.sfntVersion = '\0\1\0\0'
+    # A CFF font carries a version 0.5 maxp; version 1.0 (TrueType) requires
+    # the extra hinting fields, so rebuild the table rather than patch it.
+    maxp = newTable('maxp')
+    maxp.tableVersion = 0x00010000
+    maxp.numGlyphs = len(glyf.glyphOrder)
+    maxp.maxPoints = 0
+    maxp.maxContours = 0
+    for g in glyf.glyphs.values():
+        nc = getattr(g, 'numberOfContours', 0) or 0
+        if nc > 0:
+            maxp.maxContours = max(maxp.maxContours, nc)
+            maxp.maxPoints = max(maxp.maxPoints, sum(len(c) for c in g.coordinates))
+    maxp.maxCompositePoints = maxp.maxCompositeContours = 0
+    maxp.maxComponentElements = maxp.maxComponentDepth = 0
+    maxp.maxZones = 2
+    maxp.maxTwilightPoints = 0
+    maxp.maxStorage = maxp.maxFunctionDefs = maxp.maxInstructionDefs = 0
+    maxp.maxStackElements = maxp.maxSizeOfInstructions = 0
+    font['maxp'] = maxp
+    return font
+
+
 def pick_font(chars):
-    font = TTFont(FONT_SRC)
+    if FONT_SRC.lower().endswith('.ttc'):
+        from fontTools.ttLib import TTCollection
+        coll = TTCollection(FONT_SRC)
+        picked = None
+        for f in coll.fonts:
+            if f['name'].getDebugName(4) == 'Noto Sans CJK SC':
+                picked = f
+                break
+        font = picked if picked is not None else coll.fonts[0]
+    else:
+        font = TTFont(FONT_SRC)
     if 'fvar' in font:
         font = instantiateVariableFont(font, {'wght': 400})
     chars = set(chars) | set('目录第页·•DipStick 中文手册 Dude Tested GPL v3 本中文手册由本项目维护，固件与截图均来自当前中文版。上游项目：HamRadioDude/NanoVNA-DipStick 字体：Fusion Pixel Noto Sans SC（SIL OFL）')
@@ -37,9 +105,11 @@ def pick_font(chars):
     opts.layout_features = ['*']
     opts.name_IDs = ['*']
     opts.notdef_outline = True
+    opts.cid = 0                       # never keep CID-keyed names in the subset
     sub = subset.Subsetter(options=opts)
     sub.populate(text=text)
     sub.subset(font)
+    to_truetype(font)
     font.save(FONT_SUB)
 
 
