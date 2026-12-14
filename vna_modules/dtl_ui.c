@@ -883,7 +883,7 @@ static void l_check_screen(void) {
     if (L.res.flags & 0x01)      strcpy(b, "缩短");
     else if (L.res.flags & 0x02) strcpy(b, "加长");
     else if (pct < 0.3f)         strcpy(b, "已对准");
-    else plot_printf(b, sizeof b, "%s %.1f%%", ratio < 1.0f ? "缩短" : "加长", pct);
+    else plot_printf(b, sizeof b, "%s %.1f%%", ratio < 1.0f ? "缩短" : "加长", ARG_F(pct));
     ac = pct < 0.3f && !(L.res.flags & 0x03) ? C_GOOD : C_ACCENT;
     if (L.res.flags & 0x03) sub = "谐振点超出扫描范围。";
   } else if (ok) { strcpy(b, "无谐振点"); sub = "假负载、高损耗同轴线或宽带天线。"; }
@@ -1245,7 +1245,7 @@ static void l_coax_screen(void) {
     l_row(y, "线缆长度", b, C_TEXT); y += 16;
     if (vf < 0.3f || vf > 1.0f) { l_text(8, y + 4, 0, 1, C_WARN, C_BG, "速度因子异常，请检查长度。"); y += 18; }
   } else { l_row(y, "速度因子", "请输入长度", C_MUTED); y += 16; }
-  plot_printf(b, sizeof b, "%.1f ns", L.cx.delay * 0.5e9f);
+  plot_printf(b, sizeof b, "%.1f ns", ARG_F(L.cx.delay * 0.5e9f));
   l_row(y, "单程延迟", b, C_TEXT); y += 24;
   l_text(8, y, 0, 1, C_MUTED, C_BG, "Z0 由开路和短路计算，无需 VF。");
   l_text(8, y + 14, 0, 1, C_MUTED, C_BG, "多数同轴线为 50 或 75 ohm。");
