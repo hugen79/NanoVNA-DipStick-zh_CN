@@ -110,3 +110,9 @@ ASSERT(ORIGIN(flash7) == __dt_save_area,
        "flash7 does not start at SAVE_PROP_CONFIG_ADDR: keep the .ld and hardware.h in step")
 ASSERT(ORIGIN(flash0) + LENGTH(flash0) <= __dt_save_area,
        "flash0 runs into the calibration area")
+
+/* The Chinese H4 build needs about 29 KB more flash for the embedded CJK glyphs and the
+   translation table, so it does not keep upstream's "image ends before stock calibration
+   slot 0" guard. The image still has to stay below DipStick's own calibration area, which
+   the check above enforces. A fresh flash therefore also overwrites stock NanoVNA-D
+   calibration slots 0 and 1; dt_import_old_cal() can still pick up the higher slots. */
