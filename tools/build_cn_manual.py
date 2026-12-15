@@ -695,6 +695,6 @@ if __name__ == '__main__':
     build('h4', 'DipStick 使用说明书', 'NanoVNA-H4 简体中文版', '固件 DT-1.16 · 中文手册 1.0 · 2026-12-12',
           os.path.join(IMG, 'h4_01_menu_first_run.png'), h4_blocks(),
           os.path.join(OUT, 'DipStick-User-Manual-zh_CN.pdf'))
-    build('lite', 'DipStick Lite 使用说明书', '2.8 英寸 NanoVNA-H 简体中文版', 'Lite 0.15 中文版 · 中文手册 1.0 · 2026-12-12',
+    build('lite', 'DipStick Lite 使用说明书', '2.8 英寸 NanoVNA-H 简体中文版', 'Lite 0.16 中文版 · 中文手册 1.0 · 2026-12-12',
           os.path.join(IMG, 'lite_01_menu.png'), lite_blocks(),
           os.path.join(OUT, 'DipStick-Lite-User-Manual-zh_CN.pdf'))
