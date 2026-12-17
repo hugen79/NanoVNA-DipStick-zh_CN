@@ -4,19 +4,58 @@
 > [Releases](https://github.com/hugen79/NanoVNA-DipStick-zh_CN/releases)。
 > The upstream project is [HamRadioDude/NanoVNA-DipStick](https://github.com/HamRadioDude/NanoVNA-DipStick).
 
-# Dude Tested and Friends firmware for the NanoVNA-H4
+# DipStick: Dude Tested and Friends firmware for the NanoVNA
+
+DipStick makes a NanoVNA easy to use: hold it with the connectors on top, pick
+a band, and read one big number. It is free.
+
+## Start here
+
+### 1. Find your unit
+
+| Your unit | Does DipStick run on it? | What to do |
+|---|---|---|
+| **NanoVNA-H4** (4" screen) | **Yes** | [Install it on an H4](#install) |
+| **NanoVNA-H** (2.8" screen) | **Yes.** It is called DipStick Lite | [Install DipStick Lite](#dipstick-lite-for-the-28-nanovna-h) |
+| Anything else | No | This Chinese fork only supports the H4 and the 2.8" H. |
+
+Not sure which one you have? The name is printed on the back of the unit, and
+it shows on the screen when you switch on. The
+[FAQ](FAQ.md#which-nanovna-do-i-need) has more.
+
+### 2. Install it
+
+Download the Chinese firmware for your unit from
+[Releases](https://github.com/hugen79/NanoVNA-DipStick-zh_CN/releases), check
+that the file name matches your unit, and follow [Install](#install).
+
+### 3. Learn it
+
+- The Chinese manuals have a picture of every screen:
+  [H4](doc/DipStick-User-Manual-zh_CN.pdf),
+  [2.8" H](doc/DipStick-Lite-User-Manual-zh_CN.pdf).
+- Quick answers are in the [FAQ](FAQ.md).
+- The full upstream project, including the English manuals and other hardware,
+  is at [HamRadioDude/NanoVNA-DipStick](https://github.com/HamRadioDude/NanoVNA-DipStick).
+
+### Stuck, or found a problem?
+
+Open [Issues](https://github.com/hugen79/NanoVNA-DipStick-zh_CN/issues) and
+press the green "New issue" button. Please use Issues instead of YouTube
+comments or email: everything stays in one place, nothing gets forgotten, and
+others can see what is already reported or planned.
+
+DipStick is free software with no warranty. You install it at your own risk.
+
+Built on [NanoVNA-D](https://github.com/DiSlord/NanoVNA-D) by DiSlord, which is
+based on the original [NanoVNA](https://github.com/ttrftech/NanoVNA) by edy555.
+
+## DipStick for the 4" NanoVNA-H4
 
 Turn a NanoVNA-H4 into an easy, handheld antenna analyzer: hold it with the
 ports on top, pick a band, read the SWR. Calibration walks you through it with
 an arrow pointing at the right connector.
 
-Built on [NanoVNA-D](https://github.com/DiSlord/NanoVNA-D) by DiSlord, which is
-based on the original [NanoVNA](https://github.com/ttrftech/NanoVNA) by edy555.
-
-**Bug reports and feature requests: please use
-[GitHub Issues](https://github.com/HamRadioDude/NanoVNA-DipStick/issues)**,
-not YouTube comments or email. Everything stays in one place, nothing gets
-forgotten, and others can see what's already reported or planned.
 From DT-1.0 every screen is DipStick's own; for the full stock NanoVNA-D
 screens, flash stock NanoVNA-D.
 
