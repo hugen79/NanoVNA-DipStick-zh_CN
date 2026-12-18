@@ -543,9 +543,20 @@ like this going.
 
 ### Licenses and sources
 
-- Text: Atkinson Hyperlegible by the Braille Institute (SIL Open Font
-  License 1.1), converted to bitmaps; Ohm sign from DejaVu Sans. See
-  `vna_modules/FONTS-LICENSE.md`.
+DipStick is free software under the GNU General Public License, version 3 or
+later ([LICENSE](LICENSE)), like NanoVNA-D. Firmware files on this fork's
+[releases page](https://github.com/hugen79/NanoVNA-DipStick-zh_CN/releases)
+are built from the tagged commit of their release.
+
+What this fork builds on, and under which licence:
+
+| Part | Licence | Where |
+|---|---|---|
+| NanoVNA-D by DiSlord, from the original NanoVNA by edy555 | GPL v3 or later | this repository (copyright headers kept in each file) |
+| ChibiOS (H4 and Lite) | GPL v3 (RT) and Apache 2.0 (HAL) | `ChibiOS/` |
+| FatFs (SD card) | FatFs licence (BSD style) | `FatFs/` |
+| Text: Atkinson Hyperlegible by the Braille Institute, Ohm sign from DejaVu Sans, and Fusion Pixel 12px by TakWolf | SIL Open Font License 1.1 | `vna_modules/FONTS-LICENSE.md` |
+
 - Original NanoVNA-D README: [doc/README-NanoVNA-D.md](doc/README-NanoVNA-D.md).
 
 Not affiliated with RigExpert or any analyzer maker. Use at your own risk;

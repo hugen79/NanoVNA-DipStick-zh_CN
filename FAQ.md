@@ -76,6 +76,36 @@ Make a backup first, then install with `dfu-util`. The
 dfu-util on Windows. Reported working on hardware 3.6_MS and on a unit sold as V3.7.
 If yours loses its calibrations at power-off afterwards, please say so on the
 issue.
+
+## Zadig fails with "Error 0x800b0109" on Windows
+
+Windows refused the certificate Zadig makes to sign the driver it installs, so
+this happens before DipStick or the NanoVNA are involved. One owner got past it
+in Device Manager: with the unit in update mode, right-click it, choose *Update
+driver*, *Browse my computer for drivers*, *Let me pick*, and pick the
+**STM32 BOOTLOADER** driver that is already on the computer
+([upstream issue #208](https://github.com/HamRadioDude/NanoVNA-DipStick/issues/208)).
+Running Zadig as administrator did not help there. On a work or school
+computer, policy can block drivers like this altogether; then use another
+computer. Linux, a Mac or a Raspberry Pi need no driver at all.
+
+## The install stops partway
+
+An install usually takes well under a minute. If dfu-util's progress bar
+stops, the write has stopped partway. The unit is not damaged: its update mode
+is built into the chip, so an install that did not finish can always be done
+again.
+
+1. Unplug the unit, put it back in update mode, and run the same dfu-util
+   command again, with a short cable you know carries data.
+2. If it stops again, plug the unit in through a USB hub. On some newer
+   computers the unit is found, but the transfer then stops partway. ST, which
+   makes the unit's processor, lists this as a known problem with the
+   processor's update mode, and a hub between the computer and the unit is its
+   fix.
+3. On Windows, check the driver as described above, and try another USB port or
+   computer.
+
 ## What is the Generator chip setting, and which one do I pick?
 
 It tells DipStick which oscillator chip your unit has, so it knows how to make
