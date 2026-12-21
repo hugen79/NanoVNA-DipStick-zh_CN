@@ -169,6 +169,22 @@ again.
 3. On Windows, check the driver as described above, and try another USB port or
    computer.
 
+## The install on my 2.8" NanoVNA-H takes hours and looks stuck at "erasing"
+
+If the label on the back says **3.7_ZK**, this is known on that board. Two
+owners reported it ([issue #351](https://github.com/HamRadioDude/NanoVNA-DipStick/issues/351),
+[issue #352](https://github.com/HamRadioDude/NanoVNA-DipStick/issues/352)): the
+erase and the write each took many hours, and the install did finish. DipStick
+Lite then worked.
+
+It is not hung. Stopping it partway leaves the unit without firmware until an
+install runs to the end, so let it finish if you start it. The cause is not
+known. The slow part is done by the loader built into the processor, before
+any firmware runs, and it was slow from the first erase, before DipStick had
+ever run on the unit. A USB-A port with an A-to-C cable, or a USB 2 hub, is
+worth trying first. If you have this board, a report in one of those issues
+helps: what you tried, and how long it took.
+
 ## What is the Generator chip setting, and which one do I pick?
 
 It tells DipStick which oscillator chip your unit has, so it knows how to make
@@ -180,6 +196,7 @@ which to pick:
 |---|---|
 | 4.3_MS, 4.4_MS, 3.6_MS | MS5351 |
 | 4.4_ZK | SWC5351 |
+| 3.7_ZK (2.8" NanoVNA-H) | SWC5351, reported working by one owner ([issue #351](https://github.com/HamRadioDude/NanoVNA-DipStick/issues/351)) |
 | No suffix (older units) | Si5351 |
 
 If you change it, calibrate again. On the one H4 tested (4.3_MS), all three
