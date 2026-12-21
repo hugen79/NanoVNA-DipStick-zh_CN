@@ -104,7 +104,6 @@
 104_loss_band 24995f2fe2106129
 105_loss_wide 5e2ea435611d12a1
 106_help_loss 04a24a969b8adcb5
-107_loss_gain deda57b126471674
 108_filter_idle d669ddd7e69b08b3
 109_filter_bandpass a49156a11d81bcf5
 110_help_filter 155c81a37878484d
@@ -126,3 +125,4 @@
 126_choke_jig_not_joined 6c602f4a8c622f06
 127_choke_jig_apart 363213840dcba611
 128_choke_jig_ready 2a45c865c7422b3a
+129_choke_jig_measured 496f7a316a4f4263

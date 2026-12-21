@@ -451,7 +451,7 @@ static void sim_flash_write(const void *buf) { memcpy(fake_flash, buf, DT_RESULT
 //------------------------------------------------------------------------------
 // Test driver
 //------------------------------------------------------------------------------
-static int fails, shot_n;
+static int fails, shot_n, shot_no_golden;
 static const char *view_name[] = {"MENU", "CHECK", "MULTI", "GROUPS", "BANDS", "CAL_SETUP", "CAL_STEP", "CAL_DONE", "SETTINGS", "ABOUT", "SAVED", "TUNE", "KEYPAD", "CHART", "CABLE", "HELP", "CABLE_TBL", "COAXT", "ADV", "CUSTOM"};
 
 // Every soft-key label must be drawable in the key font (dt_screens.c soft_keys: dt_font_bodyb).
@@ -486,7 +486,7 @@ static void shot(const char *name) {
   char path[256];
   snprintf(path, sizeof path, "out/%02d_%s.ppm", ++shot_n, name);   // screenshots go to ./out
   FILE *f = fopen(path, "wb"); fprintf(f, "P6 %d %d 255\n", SIM_DW, SIM_DH); fwrite(fb, 1, sizeof fb, f); fclose(f);
-  { char gn[64]; snprintf(gn, sizeof gn, "%02d_%s", shot_n, name); golden_add(gn, fb, sizeof fb); }
+  if (!shot_no_golden) { char gn[64]; snprintf(gn, sizeof gn, "%02d_%s", shot_n, name); golden_add(gn, fb, sizeof fb); }
 }
 // A fingerprint of the screen from column x0 to the right edge, rows y0 to y1, to tell whether
 // two renderings show the same there
@@ -2555,7 +2555,10 @@ int main(int argc, char **argv) {
     attached = PART_FLAT; flat_db = 15; push(); loop_once(); keyl("BAND"); loop_once(); dt_build_model();
     snprintf(b, sizeof b, "an amplifier: a gain, read as one (%.1f dB)", M.loss_mk);
     expect(b, fabsf(M.loss_mk - 15.0f) < 0.05f && fabsf(M.loss_pk - 15.0f) < 0.05f);
-    dt_render(); expect("it fits", !dt_gfx_overflow()); shot("loss_gain");
+    dt_render(); expect("it fits", !dt_gfx_overflow());
+    // A perfectly flat gain has no single right peak frequency; which point wins the tie
+    // differs between compilers, so this screen is kept out of the pixel-exact fingerprint.
+    shot_no_golden = 1; shot("loss_gain"); shot_no_golden = 0;
     // Past 60 dB the H4 cannot tell a loss from nothing connected. Loss / Gain then says "LOSS, AT
     // LEAST 60 dB", as Filter Check says "60 dB or more": the marker reads the same at 61 dB and
     // at 75 dB, and differently at 59 dB. (KJ5HST, #147: 73 dB on 70cm with nothing connected.)
