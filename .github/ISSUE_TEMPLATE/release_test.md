@@ -5,11 +5,11 @@ title: "Release test: "
 labels: help wanted
 ---
 
-**Version:** <!-- for example Lite 0.17 -->
+**Version:** <!-- for example v1.2-zh_CN -->
 **Current test build:** <!-- link to the pre-release -->
 **Run on a real unit yet?** <!-- no / yes, which -->
 
-Have this unit? Run any of these checks and reply with a short report. "All pass" is useful too. [How to report, with a form to copy](https://github.com/HamRadioDude/NanoVNA-DipStick/blob/main/RELEASING.md#reporting-a-test).
+Have this unit? Run any of these checks and reply with a short report. "All pass" is useful too. [How to report, with a form to copy](https://github.com/hugen79/NanoVNA-DipStick-zh_CN/blob/main/RELEASING.md#reporting-a-test).
 
 ## Each file
 

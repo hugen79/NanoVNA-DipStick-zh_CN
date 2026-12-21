@@ -1,3 +1,5 @@
+> **Chinese fork note:** this repository supports the NanoVNA-H4 and the 2.8" NanoVNA-H (DipStick Lite) only. The H4 uses the DT-2.0/DT-2.01 feature set in the single-image `.bin` layout. Other ports and Windows kits are not part of this fork. The upstream text below is kept as a guide for contributors.
+
 # Contributing to DipStick
 
 Thanks for helping! Bug reports, testing on different units, docs fixes and code
@@ -8,10 +10,9 @@ notes and the README.
 
 Use the **Bug report** form under Issues. The most useful details:
 
-- which NanoVNA it is: the 4" H4, the 2.8" H (DipStick Lite) or the F V2
+- which NanoVNA it is: the 4" H4 or the 2.8" H (DipStick Lite)
 - the DipStick version (the About screen)
 - the hardware version from the back label (for example 4.3_MS, 4.4_ZK)
-- on an F V2: the screen ID, the six digits after `LCD:` on the update screen
 - for flashing problems: the NVM size STM32CubeProgrammer shows, and the log
 - a photo of the screen
 
@@ -29,10 +30,11 @@ released are in [RELEASING.md](RELEASING.md).
 **Before you start**
 
 - Use the same unit, the same test load and the same calibration for the build
-  and for main, and check the calibration first (HF, VHF/UHF, LoRa and ADS-B
-  are calibrated separately). A 100 ohm resistor on an SMA plug is a cheap,
-  good load. State the load and the figure you got on main next to the build
-  under test.
+  and for main, and check the calibration first (HF, VHF/UHF, LoRa/33cm and
+  Everything are separate on the H4; ADS-B is separate on the 2.8" H; the H4
+  PORT 2 screens also need the THRU step). A 100 ohm resistor on an SMA plug is
+  a cheap, good load. State the load and the figure you got on main next to the
+  build under test.
 - Read the screen first, then send at most one USB command, then read again.
   Never send USB commands while someone is reading a screen. Say whether any
   USB command was sent before a reading.
@@ -77,13 +79,13 @@ version>; load and main reading: <...>; checked: <list>; not checked: <list>.
    gcc -O1 -w -I../.. -I../../vna_modules -o dt_sim dt_sim.c \
        ../../vna_modules/dt_screens.c ../../vna_modules/dt_gfx.c ../../vna_modules/dt_fonts.c \
        ../../vna_modules/dt_cjk.c ../../vna_modules/dt_i18n.c -lm
-   mkdir -p out && ./dt_sim
+   mkdir -p out && ./dt_sim --check h4_golden.txt
    ```
    It must end with `ALL PASSED`. Screenshots of every screen land in `out/`.
    The simulator does not exercise the USB shell, so a change that touches
    `scan`, `capture`, `reset` or sweep control needs a run on a unit.
-   DipStick Lite has its own: `gcc -O1 -w -o dtl_sim dtl_sim.c -lm`, then
-   `mkdir -p out_lite && ./dtl_sim`. The exact commands for every build,
+   DipStick Lite has its own: `gcc -O1 -w -o dtl_sim dtl_sim.c ../../vna_modules/dt_cjk_lite.c -lm`,
+   then `mkdir -p out_lite && ./dtl_sim --check lite_golden.txt`. The exact commands for every build,
    with the sanitizers CI uses, are in `.github/workflows/ci.yml`.
 4. Add a simulator test for anything new (see how the existing ones in
    `tools/sim/dt_sim.c` drive the jog, keys and touch).
@@ -97,11 +99,37 @@ mixed one has to wait until every part of it can be checked.
 
 ## House rules
 
-- **Space is tight.** On the H4 the firmware has room to grow before the
-  calibration area, but fixed RAM must stay under **32 KB**: that is all an H4
+DipStick was made to be easy, not to do everything. A NanoVNA can do far more
+than DipStick shows, and for all of it the stock NanoVNA-D firmware is the one
+to run: switching back is always possible. These rules keep DipStick what it
+set out to be. They are about the project's direction, not about anyone's
+work.
+
+- **DipStick Lite is finished for now. Bug fixes will occur.** Lite cannot
+  hold everything, and it is not meant to. Features for the full DipStick
+  (the H4) are still welcome.
+- **Want a Lite with something extra?** Build it in your own repository, give
+  it its own name, keep the license and the credits, and tell us: the README
+  links to community builds. Its questions and bugs then go to your page.
+  The options Lite already has (the Smith chart build, the SD card) stay.
+- **A change is for something.** Say what it lets a user do, or which fault it
+  fixes. A change that frees memory or reworks code with nothing waiting for
+  it is kept in mind, not merged: every change has to be tested on real
+  units, and that time is scarce.
+- **No new build options for optional features.** Each one is another
+  version of the firmware that somebody has to build, test and support, and
+  nobody owns a unit for every combination. A change that is worth having is
+  on for everyone. Options that pick a board (`REVC=1`, `V3=1`, `SCREEN=28`)
+  are a different thing and are fine.
+- **A feature has to explain itself on the screen.** If a key needs a
+  paragraph in the manual before it can be used, it is not ready. (The JIG key
+  of DT-2.0 worked, and was folded into MEASURE in DT-2.01 for this reason.)
+- **Space is tight.** The H4 firmware must stay under 186,368 bytes before the
+  calibration area, and fixed RAM must stay under **32 KB**: that is all an H4
   whose chip reports 128 KB is guaranteed, and the build stops if it goes over.
-  DipStick Lite has about 3 KB of flash left on the H, so a new Lite feature
-  usually has to free the space it uses.
+  The current Chinese H4 build is close to the flash limit, so a new H4 feature
+  usually has to free the space it uses. DipStick Lite has about 3 KB of flash
+  left on the H.
 - **Keep the screens simple.** DipStick answers "is my antenna (or cable)
   good, and what do I change?" Features that help with that fit best.
 - **One feature, both models that can hold it.** The H4 and DipStick Lite
@@ -112,7 +140,8 @@ mixed one has to wait until every part of it can be checked.
   survive an update. If you need a setting, look at how existing ones are
   stored in `config._reserved` before adding one.
 - **No personal information or local paths** in code, comments or commits.
-- Text on screen: short, plain English, no jargon where a plain word works.
+- Text on screen: short, plain Chinese (keep technical names such as MHz, dB,
+  RG-58 and port labels in English), no jargon where a plain word works.
 
 ## License
 

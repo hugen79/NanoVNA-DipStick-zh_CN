@@ -30,13 +30,10 @@ is fake. The tool in this guide, dfu-util, doesn't have that problem.
 
 ## Step 1. Download DipStick Lite
 
-1. Open the [Releases page](https://github.com/HamRadioDude/NanoVNA-DipStick/releases)
-   and find the newest **DipStick Lite** release (not a "test" build, unless you
-   want to help test).
-2. Download **one** of the two files:
-   - `NanoVNA-H_DipStick-Lite-x.y.bin`: the standard build. Start with this one.
-   - `NanoVNA-H_DipStick-Lite-x.y-smith.bin`: adds a Smith chart, but has no SD
-     card or PC link commands.
+1. Open this fork's [Releases page](https://github.com/hugen79/NanoVNA-DipStick-zh_CN/releases)
+   and find the newest Chinese release (for example v1.1).
+2. Download `NanoVNA-H_DipStick-Lite-zh_CN.bin`. This Chinese release ships one
+   H file; the H4 file is separate, and there is no Smith variant in the release.
 3. **Rename the file to `lite.bin`.** It makes the commands below much easier to
    type. On Windows, if you can't see the `.bin` ending, turn on
    *View → File name extensions* first, so you don't end up with `lite.bin.bin`.
@@ -216,7 +213,7 @@ You can also flash the NanoVNA-H file from the
 
 ## Still stuck?
 
-[Open an issue](https://github.com/HamRadioDude/NanoVNA-DipStick/issues) with:
+[Open an issue](https://github.com/hugen79/NanoVNA-DipStick-zh_CN/issues) with:
 
 - your hardware version (on the box, or on the stock firmware's Version screen),
 - which file you downloaded,

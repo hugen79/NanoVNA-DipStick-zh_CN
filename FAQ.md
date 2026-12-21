@@ -1,30 +1,25 @@
 # DipStick FAQ
 
-The questions that come up most in the YouTube comments and in Issues. The
-manuals go deeper: [H4](doc/DipStick-User-Manual.pdf),
-[2.8" H (Lite)](doc/DipStick-Lite-User-Manual.pdf).
+The questions that come up most often in this Chinese fork. The manuals go
+deeper: [H4](doc/DipStick-User-Manual-zh_CN.pdf),
+[2.8" H (Lite)](doc/DipStick-Lite-User-Manual-zh_CN.pdf). This fork supports
+the NanoVNA-H4 and the 2.8" NanoVNA-H only.
 
 ## Which NanoVNA do I need?
 
 | Your unit | What to install | Status |
 |---|---|---|
-| 4" **NanoVNA-H4** | DipStick (`NanoVNA-H4_DT-x.y.bin`) | The main version |
-| 2.8" **NanoVNA-H** | DipStick Lite (`NanoVNA-H_DipStick-Lite-x.y.bin`, or the `-smith` file) | Full release from Lite 0.15; the chip is nearly full |
+| 4" **NanoVNA-H4** | DipStick DT-2.01 Chinese (`NanoVNA-H4_DipStick-zh_CN.bin`), single-image `.bin` | The H4 build with the DT-2.0/DT-2.01 features |
+| 2.8" **NanoVNA-H** | DipStick Lite 0.16 Chinese (`NanoVNA-H_DipStick-Lite-zh_CN.bin`) | The smaller H build; the chip is nearly full |
 
 The files are on the [Releases](../../releases) page. The H4 file gives an H a
-blank screen and the other way round, so check the name before you flash.
+blank screen and the other way round, so check the name before you flash. The
+H4 file is a single `.bin`, not the upstream two-part `.dfu`/`.hex`.
 
-## Will it run on my LiteVNA, VNA Air or another model?
+## Will it run on another NanoVNA model?
 
-Not yet, unless it is in the table above. A LiteVNA 64 build is being worked on
-([issue #25](../../issues/25)). Each board needs its own port, and a port needs someone with that
-unit to test it. Look in [Issues](../../issues) for your model: if it is there,
-add a thumbs-up or offer to test; if not, open a feature request.
-
-## Is there a version for the tinySA?
-
-Yes: [SpecStik](https://github.com/HamRadioDude/SpecStik), for the tinySA and
-tinySA Ultra. It is an early pre-release and needs testers.
+No. This Chinese fork supports only the NanoVNA-H4 and the 2.8" NanoVNA-H
+(DipStick Lite). Ports for other VNA models are not part of this fork.
 
 ## Is it free?
 
@@ -43,15 +38,40 @@ STM32CubeProgrammer.
 
 Like any third-party firmware, you install it at your own risk.
 
+## Is the H4 file a .bin or a .dfu?
+
+This Chinese fork ships a **single `.bin`** flashed at `0x08000000`. The
+upstream DT-2.0 H4 releases use a two-part `.dfu`/`.hex` layout around the
+stock factory calibration; that layout is **not** used here.
+
+## Does this fork keep the stock factory calibration?
+
+No. The H4 build is the single-image `.bin` with DipStick's own seven
+calibration slots. It does not use the upstream two-part `.dfu`/part B layout,
+and the stock NanoVNA-D factory calibration area is not reserved. A first
+install over stock firmware does not give you a preserved factory calibration;
+calibrate each range you use with the kit after installing. If you want to go
+back to stock, keep a full flash backup (the install steps show how) and
+recalibrate the stock firmware.
+
 ## How do I go back to the stock firmware?
 
 Flash the backup you made before installing, the same way you flashed
 DipStick. No backup? On the H4 or H, use the file for your model from
-[NanoVNA-D releases](https://github.com/DiSlord/NanoVNA-D/releases).
+[NanoVNA-D releases](https://github.com/DiSlord/NanoVNA-D/releases). For the
+H4, this fork's single-image layout does not preserve the stock calibration
+area; recalibrate the stock firmware after you go back. The H/Lite layout is
+separate.
 
 ## Will I lose my calibrations when I install or update?
 
-No, as long as you don't tick "Full chip erase" in STM32CubeProgrammer. On an H4 coming from the stock firmware, DipStick imports the calibrations saved there if that firmware keeps them where NanoVNA-D does, as stock 1.2.50 does. Older stock firmware keeps them elsewhere (1.1.01 does): nothing is imported from it, so calibrate each range you use after installing. Calibrations you make in DipStick stay through updates.
+If you are updating from the previous Chinese H4 single-image release, your
+DipStick calibrations, saved results and settings are kept when you flash the
+new `.bin` with dfu-util and do not use Full chip erase. A first install over
+stock NanoVNA-D does not preserve the stock calibration area in this fork;
+calibrate after installing. The H4 has built-in STARTER calibrations (HF all
+bands, VHF/UHF and LoRa/33cm) for a rough start; the 2.8" H has no starters.
+Calibrations you make in DipStick stay through later updates.
 
 ## Do I have to calibrate before I can use it?
 
@@ -66,16 +86,59 @@ No. They are kept in the unit's own memory. On an H4 with an SD slot (hardware
 4.3 and later), **Settings → Back up to SD** puts a spare copy on the card, and
 **Restore from SD** brings it back.
 
+## My band is not in the lists (4m, 8m, ADS-B, PMR446). How do I measure it?
+
+On the H4, use a **Custom range**: in Antenna Check press BAND and choose the
+last row, Custom range. Type a Start and an End, then select Use this range.
+Or tap the boxed TARGET value in Antenna Check and type any frequency; if no
+band has it, DipStick makes a custom range 5% either side of it. The range
+works in Antenna Check, the charts and Tune Mode, and its sweep is exactly
+what you typed.
+
+It needs a calibration that covers it. The easy way is **Calibrate →
+Everything**, once: one rough calibration over 1.5 to 1000 MHz, used only
+where no other calibration reaches. For the best readings on a range you use
+a lot, calibrate **This band only** with the range on screen.
+
+The H4 band list stays as it is: 4m is a custom range of 70 to 72 MHz (or your
+country's edges), and 970 to 1100 MHz covers ADS-B 978 and 1090. The 2.8" H
+does not have Custom range in this Chinese release.
+
+## It says 此频点未校准 (NOT CALIBRATED HERE) and the number is gray
+
+Nothing is calibrated for that band or frequency. The H4 can still show a
+number there, in gray and without a GOOD/OK/HIGH (良好/尚可/高) verdict, because an
+uncorrected reading can look fine on a dummy load and mean nothing. In Antenna
+Check press CAL and calibrate. In Tune Mode, 此频点未校准 means no calibration
+covers the frequency you tuned to: move to a covered frequency, or calibrate a
+range that covers it. Calibrating Everything once fills the gaps between the
+ranges.
+
+## My H4 says 128 KB in STM32CubeProgrammer. Can I use it?
+
+The H4's chip comes in 128 KB and 256 KB versions made from the same silicon;
+ST only guarantees the first 128 KB on the cheaper one. Every H4 build, stock
+NanoVNA-D included, uses the full 256 KB (settings and calibrations live at
+the top of it), so these units already rely on that memory, and they normally
+work. STM32CubeProgrammer shows which one you have, and it is the only tool
+that cares: dfu-util flashes both the same way. DipStick has been tested on
+256 KB units; on a unit that reports 128 KB it is **at your own risk**. One
+128 KB unit was reported to lose its calibrations at power-off
+([upstream issue #34](https://github.com/HamRadioDude/NanoVNA-DipStick/issues/34)):
+DipStick checks every save and tells you on the Calibrated screen when the
+flash did not keep it. If yours does this, please add your hardware version to
+that issue.
+
 ## My 2.8" NanoVNA-H says 64 KB in STM32CubeProgrammer. Can I use DipStick Lite?
 
 Several owners have, with `dfu-util` instead of STM32CubeProgrammer
-([issue #89](../../issues/89)). These units report 64 KB but are written and
-run beyond it: the firmware they ship with is already larger than 64 KB.
-Make a backup first, then install with `dfu-util`. The
-[step-by-step guide](INSTALL-Lite.md) walks through it, including getting
-dfu-util on Windows. Reported working on hardware 3.6_MS and on a unit sold as V3.7.
-If yours loses its calibrations at power-off afterwards, please say so on the
-issue.
+([upstream issue #89](https://github.com/HamRadioDude/NanoVNA-DipStick/issues/89)).
+These units report 64 KB but are written and run beyond it: the firmware they
+ship with is already larger than 64 KB. Make a backup first, then install with
+`dfu-util`. The [step-by-step guide](INSTALL-Lite.md) walks through it,
+including getting dfu-util on Windows. Reported working on hardware 3.6_MS and
+on a unit sold as V3.7. If yours loses its calibrations at power-off
+afterwards, please say so on the issue.
 
 ## Zadig fails with "Error 0x800b0109" on Windows
 
@@ -128,8 +191,8 @@ visible. Match the label anyway: it is what the firmware was designed around.
 It warns one step later than you might expect. The OPEN step cannot be judged
 alone, so a wrong part there is reported after you measure the SHORT, as "OPEN
 read like a LOAD", with a REDO OPEN key. A wrong part at the SHORT or LOAD step
-is reported at that step. From DT-1.13 on the H4 and Lite 0.12 on the H this
-holds on all three ranges; before that, the 800 to 1000 MHz range could miss it.
+is reported at that step. This holds on the H4's calibration ranges, including Everything, and on the
+H's ranges.
 
 Screw each part fully home before you measure. A part that is only resting on
 the connector reads like an open, and that looks like a wrong part.
@@ -161,28 +224,43 @@ froze when a PC program asked for a sweep: update if yours does.
 ## Can it measure my radio's power, or field strength?
 
 No. A NanoVNA measures antennas and cables by sending out its own small
-signal. Never connect a transmitter to it: that can damage it. For power you
-need an RF power meter, or a tinySA with enough attenuation in line.
+signal. Never connect a transmitter or an amplifier output to it: that can
+damage it. This applies to the PORT 2 screens (Loss / Gain, Filter Check and
+Choke Check) as well. For power you need an RF power meter, or a tinySA with
+enough attenuation in line.
+
+## What are Loss / Gain, Filter Check and Choke Check?
+
+The PORT 2 screens, new on the H4 in DT-2.0, under **Advanced**. They measure
+what gets from PORT 1 to PORT 2:
+
+- **Loss / Gain**: how many dB a cable, an attenuator, a switch or a small
+  preamp loses or adds, as a curve with a marker.
+- **Filter Check**: what kind of filter it is, what your band loses in it and
+  where it passes.
+- **Choke Check**: how many dB a common-mode choke blocks on each HF band and
+  on 6m and 2m, with green, yellow or red for good, okay or not effective. On
+  6m and 2m the test leads matter: MEASURE reads them first in two steps and
+  takes them out of the result.
+
+They need a calibration with the THRU step: after OPEN, SHORT and LOAD, join
+PORT 1 to PORT 2 with your cables and press MEASURE. A PORT 2 screen that
+finds it missing offers a THRU key. Readings past about 60 dB of loss are shown
+as 60 dB 以上/超过 60 dB, which is as far as the H4 can tell. These screens are
+for small signals: never connect a radio's or an amplifier's output to either
+port. The 2.8" H does not have them.
 
 ## Is there a Smith chart on the 2.8" H? Why "Lite"?
 
 The H's chip has about a third of the H4's room, so Lite cannot hold
-everything at once. The H4 version has the Smith chart, Multi-band Scan,
-themes, help pages and SD backup. Lite keeps the antenna and cable tools.
+everything at once. The H4 has the Smith chart (and, from DT-2.0, the resonance
+marks), Multi-band Scan, themes, help pages and SD backup. Lite keeps the
+antenna and cable tools.
 
-Lite comes as two files, and you install one or the other:
-
-| File | Smith chart | SD card support |
-|---|---|---|
-| `NanoVNA-H_DipStick-Lite-x.y.bin` | No | Yes |
-| `NanoVNA-H_DipStick-Lite-x.y-smith.bin` | Yes | No |
-
-The Smith file makes room by leaving out SD card support, which Lite's screens
-never used. What you lose is the `sd_list`, `sd_read` and `sd_delete` console
-commands and running a `config.ini` from a card at power-on. If your H has a
-card slot, take the card out for the Smith file. Both are DipStick Lite, and
-you can swap between them without losing calibrations. Before Lite 0.15 the
-Smith file had "experimental" in its name.
+This Chinese release ships one H file,
+`NanoVNA-H_DipStick-Lite-zh_CN.bin`. It is the standard Lite 0.16 feature set,
+without a Smith chart. The source still has the upstream `SMITH=1` build
+option, but this release does not include a Smith variant.
 
 ## What is "PC link" in Lite's Settings?
 
@@ -190,13 +268,6 @@ It chooses how a PC program such as NanoVNA-Saver or VNA Air reaches the H:
 **USB** (the default, and what you want with a USB cable) or **Serial** (the
 UART pins on the board, for add-ons). Leave it on USB unless you know you need
 the other. The H4 has no such setting.
-
-## Some builds say "experimental". What does that mean?
-
-It means the build has passed the automatic tests and the PC simulator, but
-has not yet been run on that hardware by us. The changelog and each release
-page say which build was last tested on a real unit. If you try one, a short
-"works on my unit" in Issues helps as much as a bug report.
 
 ## Where are the 3D printed stands from the video?
 

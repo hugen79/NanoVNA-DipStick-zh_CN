@@ -1,3 +1,5 @@
+> **Chinese fork:** this repository releases the NanoVNA-H4 (DT-2.0/DT-2.01 feature set, single-image `.bin`) and the 2.8" NanoVNA-H (DipStick Lite 0.16 Chinese) together, with the Chinese manuals. It supports no other models. When publishing a new version use a new tag and a new release; never overwrite an existing release body. The upstream test-build process below is kept as a guide.
+
 # Testing and releasing
 
 How a test build becomes a release, and how to say that one works. A report
@@ -25,7 +27,7 @@ Reply in the version's Release test issue. Copy this and fill it in:
 
 ```
 File: (full name of the file you installed)
-Hardware version: (back label, for example 3.6_MS; on an F V2 the board, Rev.C or Rev.D)
+Hardware version: (back label, for example 3.6_MS, 4.3_MS or 4.4_ZK)
 Updated from: (for example Lite 0.15, or stock)
 
 1 Starts every time: pass / fail / not tested
@@ -61,7 +63,7 @@ so, for example under "Not run on a unit in this version".
 **After a new test build.** Untick only the lines the new changes could affect,
 and say which ones in a comment. Earlier passes still count for the rest.
 
-**Ports without enough testers** can stay pre-releases for as long as needed.
+**Builds without enough testers** can stay pre-releases for as long as needed.
 
 ## For the maintainer
 

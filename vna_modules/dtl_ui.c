@@ -148,6 +148,10 @@ static void l_fill(int x, int y, int w, int h, pixel_t c) { background_color = c
 
 static const dt_glyph_t *l_glyph(const dt_font_t *f, uint8_t ch) {
   if (ch < f->first || ch > f->last) return NULL;
+  if (f->map) {
+    uint8_t i = f->map[ch - f->first];
+    return i == 0xFF ? NULL : &f->g[i];
+  }
   return &f->g[ch - f->first];
 }
 // The rows a font's printable characters use: y in l_text is the top of these,

@@ -153,6 +153,10 @@ void dt_polyline(const int16_t *xy, int n, int thick, dt_color_t c) {
 static const dt_glyph_t *glyph(const dt_font_t *f, uint8_t ch) {
   if (ch < f->first || ch > f->last) ch = '?';
   if (ch < f->first || ch > f->last) return NULL;
+  if (f->map) {
+    uint8_t i = f->map[ch - f->first];
+    return i == 0xFF ? NULL : &f->g[i];
+  }
   return &f->g[ch - f->first];
 }
 

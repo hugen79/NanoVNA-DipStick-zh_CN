@@ -258,6 +258,13 @@ CPPWARN = -Wall -Wextra -Wundef
 # List all user C define here, like -D_DEBUG=1
 ifeq ($(TARGET),F303)
  UDEFS = -DARM_MATH_CM4 -DVERSION=\"$(VERSION)\" -DNANOVNA_F303
+ # DT-2.0: the build time shown on the About screen. SOURCE_DATE_EPOCH fixes it for a
+ # reproducible build; no two-part firmware and no stock calibration preservation here.
+ DT_BUILD_EPOCH := $(shell echo $${SOURCE_DATE_EPOCH:-$$(date +%s)})
+ DT_BUILD_DAY := $(shell date -u -d @$(DT_BUILD_EPOCH) +%Y-%m-%d 2>/dev/null || date -u -r $(DT_BUILD_EPOCH) +%Y-%m-%d)
+ DT_BUILD_HM := $(shell date -u -d @$(DT_BUILD_EPOCH) +%H:%M 2>/dev/null || date -u -r $(DT_BUILD_EPOCH) +%H:%M)
+ export SOURCE_DATE_EPOCH := $(DT_BUILD_EPOCH)
+ UDEFS += -DDT_BUILD_DAY=\"$(DT_BUILD_DAY)\" -DDT_BUILD_HM=\"$(DT_BUILD_HM)\"
 else
  UDEFS = -DARM_MATH_CM0 -DVERSION=\"$(VERSION)\" 
 endif
@@ -312,4 +319,3 @@ else
 	@etags *.[ch] NANOVNA_STM32_F072/*.[ch] $(shell find ChibiOS/os/hal/ports/STM32/STM32F0xx ChibiOS/os -name \*.\[ch\] -print) 
 endif
 	@ls -l TAGS
-

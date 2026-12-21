@@ -5,7 +5,7 @@
 #include <stdint.h>
 
 typedef struct { uint16_t off; uint8_t w, h; int8_t xo, yo; uint8_t adv; } dt_glyph_t;
-typedef struct { const dt_glyph_t *g; const uint8_t *bits; uint8_t first, last, height, ascent, rle; } dt_font_t;
+typedef struct { const dt_glyph_t *g; const uint8_t *bits; const uint8_t *map; uint8_t first, last, height, ascent, rle; } dt_font_t;
 // Simplified Chinese: Fusion Pixel Font, one 12 px 1-bit table drawn at 1x, 2x
 // or 3x (integer scaling, so the glyphs stay pixel sharp). See tools/dtcjk.py.
 typedef struct { uint16_t code; uint16_t off; uint8_t w, h; int8_t xo, yo; uint8_t adv; } dt_cjk_glyph_t;

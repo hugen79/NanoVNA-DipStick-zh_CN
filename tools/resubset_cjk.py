@@ -25,6 +25,7 @@ for name in ("dt_screens.c", "dtl_ui.c", "dt_i18n.c", "dt_ui.c"):
         if ord(ch) > 0x7f:
             chars.add(ch)
 chars |= set("·×Ω℃±≤≥≠→←↑↓…—“”‘’（）【】《》、，。；：！？％★☆")
+chars |= set("……Ω·°–★了层第屏道错蔽")
 text = "".join(sorted(chars))
 
 opts = subset.Options()
