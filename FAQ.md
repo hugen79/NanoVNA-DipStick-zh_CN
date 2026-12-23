@@ -31,10 +31,27 @@ where the source is.
 ## Can flashing brick my NanoVNA?
 
 On the H4 and the H, no. The update (DFU) mode is built into the chip and
-cannot be erased, so a flash that goes wrong can always be redone: hold the
-jog button in while switching on, and flash again. Make a backup first; the
-install steps show how. Never change the **Option bytes** in
-STM32CubeProgrammer.
+cannot be erased. But on the 2.8" H, an install that stops partway can make the
+way back harder: there, holding the jog button in while switching on is read by
+the firmware, so it only works while a complete firmware is on the unit. (The
+H4's firmware does not read the jog at switch-on, so update mode there does not
+depend on it.)
+
+**On the H, if an install stops partway, do not switch the unit off.** It is
+still in update mode. Unplug the USB cable, plug it back in (through a USB hub if
+you have one), and run the install again. This advice comes from reading the
+firmware and from an owner's report
+([discussion 394](https://github.com/HamRadioDude/NanoVNA-DipStick/discussions/394));
+it has not been tried on a unit yet.
+
+If the unit has been switched off and the jog no longer brings up update mode,
+it is still not lost. On the 2.8" H, joining the two small BOOT0 and VDD pads
+on the board while switching on brings update mode back, and a full install
+makes the jog work again. That means opening the case, at your own risk, so
+please ask on GitHub first.
+
+Make a backup first; the install steps show how. Never change the **Option
+bytes** in STM32CubeProgrammer.
 
 Like any third-party firmware, you install it at your own risk.
 
@@ -154,13 +171,16 @@ computer. Linux, a Mac or a Raspberry Pi need no driver at all.
 
 ## The install stops partway
 
-An install usually takes well under a minute. If dfu-util's progress bar
-stops, the write has stopped partway. The unit is not damaged: its update mode
-is built into the chip, so an install that did not finish can always be done
-again.
+An install usually takes well under a minute. If the progress bar stops, the
+write has stopped partway. The H's update mode is still active; **do not switch
+it off**, because the jog only brings update mode up while a complete firmware
+is on the H. Unplug and replug the USB cable (through a USB 2 hub if you have
+one) and run the install again. This advice comes from reading the firmware and
+from an owner's report; it has not been tried on a unit yet.
 
-1. Unplug the unit, put it back in update mode, and run the same dfu-util
-   command again, with a short cable you know carries data.
+1. Leave the unit switched on. Unplug the USB cable, plug it back in with a
+   short cable you know carries data (through a USB 2 hub if you have one), and
+   run the install again.
 2. If it stops again, plug the unit in through a USB hub. On some newer
    computers the unit is found, but the transfer then stops partway. ST, which
    makes the unit's processor, lists this as a known problem with the
@@ -168,22 +188,31 @@ again.
    fix.
 3. On Windows, check the driver as described above, and try another USB port or
    computer.
+4. If the unit has already been switched off and the jog no longer brings up
+   update mode, see the BOOT0 pads in
+   [Can flashing brick my NanoVNA?](#can-flashing-brick-my-nanovna).
 
 ## The install on my 2.8" NanoVNA-H takes hours and looks stuck at "erasing"
 
-If the label on the back says **3.7_ZK**, this is known on that board. Two
-owners reported it ([issue #351](https://github.com/HamRadioDude/NanoVNA-DipStick/issues/351),
-[issue #352](https://github.com/HamRadioDude/NanoVNA-DipStick/issues/352)): the
-erase and the write each took many hours, and the install did finish. DipStick
-Lite then worked.
+If the label on the back says **3.7_ZK**, this is known on that board.
 
-It is not hung. Stopping it partway leaves the unit without firmware until an
-install runs to the end, so let it finish if you start it. The cause is not
-known. The slow part is done by the loader built into the processor, before
-any firmware runs, and it was slow from the first erase, before DipStick had
-ever run on the unit. A USB-A port with an A-to-C cable, or a USB 2 hub, is
-worth trying first. If you have this board, a report in one of those issues
-helps: what you tried, and how long it took.
+**Plug the unit in through a plain USB 2 hub and start the install again.** On
+one owner's 3.7_ZK board the same install went from many hours to a little over
+a minute that way, on the same laptop and with the same cable
+([issue #351](https://github.com/HamRadioDude/NanoVNA-DipStick/issues/351)). A
+small read that took over five minutes on the laptop's USB-C port took under a
+second through the hub. A USB-A port with an A-to-C cable is worth trying too.
+
+So far this points at some USB-C ports and the loader built into the processor,
+not at the unit or at DipStick: it was slow from the first erase, before DipStick
+had ever run. Two owners of 3.7_ZK boards reported the slow install
+([issue #351](https://github.com/HamRadioDude/NanoVNA-DipStick/issues/351),
+[issue #352](https://github.com/HamRadioDude/NanoVNA-DipStick/issues/352)); one
+has confirmed the hub so far, so a report from your unit still helps.
+
+If a slow install is already running, it is not hung. Stopping it partway leaves
+the H in update mode without a full firmware; see
+[The install stops partway](#the-install-stops-partway) before restarting it.
 
 ## What is the Generator chip setting, and which one do I pick?
 
