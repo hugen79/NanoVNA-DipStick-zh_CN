@@ -31,24 +31,25 @@ where the source is.
 ## Can flashing brick my NanoVNA?
 
 On the H4 and the H, no. The update (DFU) mode is built into the chip and
-cannot be erased. But on the 2.8" H, an install that stops partway can make the
-way back harder: there, holding the jog button in while switching on is read by
-the firmware, so it only works while a complete firmware is on the unit. (The
-H4's firmware does not read the jog at switch-on, so update mode there does not
-depend on it.)
+cannot be erased. On the 2.8" H, hardware versions above 3.4 support holding the
+jog button in while switching on to enter DFU. On H hardware 3.4 and older, that
+input is read by the firmware, so it only works while a complete firmware is on
+the unit. (The H4's firmware does not read the jog at switch-on, so update mode
+there does not depend on it.)
 
-**On the H, if an install stops partway, do not switch the unit off.** It is
-still in update mode. Unplug the USB cable, plug it back in (through a USB hub if
-you have one), and run the install again. This advice comes from reading the
-firmware and from an owner's report
+If an install stops partway, leave the unit on and retry. On H hardware 3.4 and
+older, do not switch it off: the jog will not bring update mode back until a
+complete firmware is on the unit. Unplug the USB cable, plug it back in (through
+a USB hub if you have one), and run the install again. This advice comes from
+reading the firmware and from an owner's report
 ([discussion 394](https://github.com/HamRadioDude/NanoVNA-DipStick/discussions/394));
 it has not been tried on a unit yet.
 
-If the unit has been switched off and the jog no longer brings up update mode,
-it is still not lost. On the 2.8" H, joining the two small BOOT0 and VDD pads
-on the board while switching on brings update mode back, and a full install
-makes the jog work again. That means opening the case, at your own risk, so
-please ask on GitHub first.
+If an H has been switched off and the jog no longer brings up update mode
+(hardware 3.4 and older), it is still not lost. Joining the two small BOOT0 and
+VDD pads on the board while switching on brings update mode back, and a full
+install makes the jog work again. That means opening the case, at your own risk,
+so please ask on GitHub first.
 
 Make a backup first; the install steps show how. Never change the **Option
 bytes** in STM32CubeProgrammer.
@@ -172,11 +173,13 @@ computer. Linux, a Mac or a Raspberry Pi need no driver at all.
 ## The install stops partway
 
 An install usually takes well under a minute. If the progress bar stops, the
-write has stopped partway. The H's update mode is still active; **do not switch
-it off**, because the jog only brings update mode up while a complete firmware
-is on the H. Unplug and replug the USB cable (through a USB 2 hub if you have
-one) and run the install again. This advice comes from reading the firmware and
-from an owner's report; it has not been tried on a unit yet.
+write has stopped partway. The H's update mode is still active. On H hardware
+3.4 and older, **do not switch it off**, because the jog only brings update
+mode up while a complete firmware is on the H. On H hardware above 3.4 the jog
+can enter update mode directly. In either case, leave the unit on, unplug and
+replug the USB cable (through a USB 2 hub if you have one) and run the install
+again. This advice comes from reading the firmware and from an owner's report;
+it has not been tried on a unit yet.
 
 1. Leave the unit switched on. Unplug the USB cable, plug it back in with a
    short cable you know carries data (through a USB 2 hub if you have one), and

@@ -8,12 +8,13 @@ should see before you go on. It takes about 15 minutes the first time.
 
 **If it goes wrong, it can normally be fixed.** The H's update mode is built into
 the chip and isn't erased by this, so a failed install can normally be flashed
-again. One thing to know first: **if an install stops partway, do not switch the
-H off.** Holding the jog only brings up update mode while a complete firmware is
-on the H. Leave it on, plug the cable back in, and run the install again. The
-[FAQ](FAQ.md#can-flashing-brick-my-nanovna) has the way back if it was switched
-off. DipStick is free software with no warranty, and you install it at your own
-risk.
+again. On H hardware 3.4 and older, **if an install stops partway, do not switch
+the H off.** Holding the jog only brings up update mode while a complete
+firmware is on those boards. On H hardware above 3.4 the jog can enter update
+mode directly. In either case leave the unit on, plug the cable back in, and run
+the install again. The [FAQ](FAQ.md#can-flashing-brick-my-nanovna) has the way
+back if it was switched off. DipStick is free software with no warranty, and you
+install it at your own risk.
 
 **Why not STM32CubeProgrammer?** Many H units show *NVM size 64 KB* in
 STM32CubeProgrammer even though they have the full 128 KB, and then it refuses
@@ -93,8 +94,8 @@ screen) until you flash the right one.
 3. The screen stays dark (on some units, blank white). That is update mode.
 4. Plug the H into the computer.
 
-**If holding the jog does not work** (the H just starts normally, as some early
-units from 2019 do), use the menu of the firmware that is on it:
+**If holding the jog does not work** (the H just starts normally, as early H
+hardware 3.4 and older can do), use the menu of the firmware that is on it:
 
 - Stock NanoVNA-D firmware: *CONFIG → EXPERT SETTINGS → DFU*.
 - Older stock firmware (hugen79 0.x): *CONFIG → DFU → RESET AND ENTER DFU*.
@@ -197,7 +198,7 @@ That's it. Pick a band in Antenna Check and connect an antenna.
 | What happens | What to do |
 |---|---|
 | Blank or white screen after flashing | Usually the wrong file (the H4 one) or a flash that didn't finish. Go back to step 3 and flash again with the Lite file. |
-| The install stops partway (dfu-util's progress bar stops) | **Do not switch the H off**, even where the tool's message says to: it is still in update mode, and the jog cannot bring it back until a complete firmware is on it. Unplug the cable, plug it in through a USB 2 hub, and try again: on some newer computers the transfer stops partway, and a hub is the fix from ST, which makes the H's processor. More in the [FAQ](FAQ.md#the-install-stops-partway). |
+| The install stops partway (dfu-util's progress bar stops) | On H hardware 3.4 and older, **do not switch the H off**, even where the tool's message says to: it is still in update mode, and the jog cannot bring it back until a complete firmware is on it. On hardware above 3.4 the jog can enter update mode directly. Leave it on, unplug the cable, plug it in through a USB 2 hub, and try again: on some newer computers the transfer stops partway, and a hub is the fix from ST, which makes the H's processor. More in the [FAQ](FAQ.md#the-install-stops-partway). |
 | `dfu-util` is "not recognized" (Windows) | The command window isn't in the `win64` folder. Open the `win64` folder and do step 2.5 again. |
 | `lite.bin` "not found" | The file isn't in the same folder as the command window, or its name is different (check for `lite.bin.bin`). |
 | `dfu-util -l` lists nothing | See the notes under step 4. |

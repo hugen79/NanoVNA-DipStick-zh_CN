@@ -146,8 +146,10 @@ home-made transmission lines.
   dfu-util -d 0483:df11 -a 0 -s 0x08000000:leave -D NanoVNA-H_DipStick-Lite-zh_CN.bin
   ```
   Never flash the H4 file onto an H, or the Lite file onto an H4.
-- **Update mode**: Menu → Settings → Firmware (press twice), or hold the jog
-  button in while switching on.
+- **Update mode**: Menu → Settings → Firmware (press twice). On H hardware
+  above 3.4, holding the jog button in while switching on also works; on
+  hardware 3.4 and older, the jog is read by firmware and needs complete
+  firmware, so use the menu while the H is running.
 - **Calibration**: DipStick Lite uses four slots: HF ALL (1.5 to 31 MHz),
   VHF/UHF, LoRa/33cm and ADS-B (940 to 1120 MHz, for 978 and 1090). Calibrate
   each range you use before trusting a reading.
