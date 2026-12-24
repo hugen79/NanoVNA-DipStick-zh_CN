@@ -75,11 +75,23 @@ recalibrate the stock firmware.
 ## How do I go back to the stock firmware?
 
 Flash the backup you made before installing, the same way you flashed
-DipStick. No backup? On the H4 or H, use the file for your model from
-[NanoVNA-D releases](https://github.com/DiSlord/NanoVNA-D/releases). For the
-H4, this fork's single-image layout does not preserve the stock calibration
-area; recalibrate the stock firmware after you go back. The H/Lite layout is
-separate.
+DipStick. That is the surest way back: it is the exact firmware your unit
+came with.
+
+No backup? This is where the stock firmware for the H4 and the 2.8" H comes
+from:
+
+| Unit | Where to get it | Good to know |
+| --- | --- | --- |
+| NanoVNA-H4 and the 2.8" NanoVNA-H | [hugen79's releases](https://github.com/hugen79/NanoVNA-H/releases). hugen79 designed these units, and these are the maker's own builds | One file per generator chip: SI, MS or ZK. The label on the back of the unit tells you which: see [the Generator chip answer](#what-is-the-generator-chip-setting-and-which-one-do-i-pick) |
+| The same two units, straight from the code DipStick is built on | [NanoVNA-D releases](https://github.com/DiSlord/NanoVNA-D/releases) by DiSlord | One file per model. The generator chip is a setting: MODE under EXPERT SETTINGS |
+
+These are other people's sites and files. They are not kept or tested here,
+and the versions on them change.
+
+For the H4, this fork's single-image layout does not preserve the stock
+calibration area; recalibrate the stock firmware after you go back. The H/Lite
+layout is separate.
 
 ## Will I lose my calibrations when I install or update?
 
