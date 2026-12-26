@@ -133,7 +133,7 @@ works out the cable's impedance (Z0), with no length or VF needed. Enter the
 real length first and it also works out the velocity factor. Handy for odd or
 home-made transmission lines.
 
-- **Install:** new to this? Follow the [step-by-step guide](INSTALL-Lite.md). In short, the same way as on the H4 (below), with `NanoVNA-H_DipStick-Lite-zh_CN.bin`.
+- **Install:** new to this? Follow the [step-by-step guide](INSTALL-Lite.md). In short, the same steps as on the H4 (below), with `NanoVNA-H_DipStick-Lite-zh_CN.bin` and the two dfu-util lines given here. Both files are `.bin`, flashed at `0x08000000`; only the file names differ.
   From the stock firmware, update (DFU) mode is under CONFIG → EXPERT SETTINGS → DFU.
   **Use dfu-util on the H.** Many H units show *NVM size 64 KB* in
   STM32CubeProgrammer even though they have the full 128 KB, and
@@ -374,9 +374,12 @@ does this, please add your hardware version to that issue.
 ### If it won't start
 
 Hold the jog button in while switching it on: the screen stays dark and the H4
-is in update mode. Flash your backup (`h4-backup.bin`, the same way you flash
-DipStick), DipStick again, or the H4 file from
-[NanoVNA-D releases](https://github.com/DiSlord/NanoVNA-D/releases).
+is in update mode. Install DipStick again, or flash your backup, or the H4 file
+from [NanoVNA-D releases](https://github.com/DiSlord/NanoVNA-D/releases).
+The backup is a plain `.bin`, so like any `.bin` it is flashed with the address:
+```
+dfu-util -d 0483:df11 -a 0 -s 0x08000000:leave -D h4-backup.bin
+```
 
 ### Do I need to load calibrations?
 
