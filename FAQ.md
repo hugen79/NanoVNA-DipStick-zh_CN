@@ -3,7 +3,9 @@
 The questions that come up most often in this Chinese fork. The manuals go
 deeper: [H4](doc/DipStick-User-Manual-zh_CN.pdf),
 [2.8" H (Lite)](doc/DipStick-Lite-User-Manual-zh_CN.pdf). This fork supports
-the NanoVNA-H4 and the 2.8" NanoVNA-H only.
+the NanoVNA-H4 and the 2.8" NanoVNA-H only. Upstream also offers a free book
+for the H4, [DipStick for Dipsticks](https://hamradiodude.com/documents/dipstick-for-dipsticks.pdf)
+(in English).
 
 ## Which NanoVNA do I need?
 

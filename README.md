@@ -43,6 +43,8 @@ the H4 file `NanoVNA-H4_DipStick-zh_CN.bin`, the 2.8" H file
 - The Chinese manuals have a picture of every screen:
   [H4](doc/DipStick-User-Manual-zh_CN.pdf),
   [2.8" H](doc/DipStick-Lite-User-Manual-zh_CN.pdf).
+- The book, [DipStick for Dipsticks](https://hamradiodude.com/documents/dipstick-for-dipsticks.pdf),
+  is a free PDF written for DipStick on the H4, in English.
 - Quick answers are in the [FAQ](FAQ.md).
 - The upstream project is
   [HamRadioDude/NanoVNA-DipStick](https://github.com/HamRadioDude/NanoVNA-DipStick).

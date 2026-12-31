@@ -33,6 +33,7 @@
 
 - [NanoVNA-H4 中文使用说明书](doc/DipStick-User-Manual-zh_CN.pdf)
 - [NanoVNA-H（DipStick Lite）中文使用说明书](doc/DipStick-Lite-User-Manual-zh_CN.pdf)
+- 上游另有一本面向 H4 的免费英文电子书（PDF）：[DipStick for Dipsticks](https://hamradiodude.com/documents/dipstick-for-dipsticks.pdf)。
 
 两份手册的截图均由固件自身的屏幕代码通过模拟器生成；关于页的二维码区块已移除。H4 手册已加入自定义范围、端口 2 测量、直通步骤和谐振标记；H 手册保持 Lite 0.16 的功能范围。
 
